@@ -18,6 +18,7 @@ const signed = n => (n >= 0 ? '+' : '−') + fmt(Math.abs(n)) + '%';
 let range = '1D', instrument = 'us30', current = [], goldDaily = null, demo = true, requestId = 0, plotted = [], zone = localStorage.getItem('us30-zone') || 'auto';
 let research = null, researchAt = 0, researchLoading = false;
 let dowData = null, dowAt = 0, dowLoading = false, dowAll = false, dowSort = 'impact';
+let calendarData = null, calendarLoading = false;
 $('timezone').value = zone;
 function sample() {
   const duration = {'1m':23400000,'5m':23400000,'15m':432000000,'1h':2592000000,'1D':23400000,'1W':432000000,'1M':2592000000,'6M':15552000000}[range];
@@ -161,6 +162,52 @@ async function loadDow(){
     $('dowbreadth').textContent='Dow research feeds unavailable. Refresh to try again.';
   }finally{dowLoading=false;render();}
 }
+function renderCalendar(){
+  const body=$('calendarrows');
+  body.replaceChildren();
+  if(!calendarData)return;
+  const tz=zone==='auto'?undefined:zone;
+  const dayKey=ms=>new Intl.DateTimeFormat('en-GB',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:tz}).format(ms);
+  const timeLabel=ms=>new Intl.DateTimeFormat('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:tz}).format(ms);
+  const now=Date.now(), region=$('calendarregion').value, impact=$('calendarimpact').value, period=$('calendarperiod').value;
+  const events=calendarData.events.filter(e=>{
+    const t=Date.parse(e.date);
+    return (region==='all'||e.country===region) && (impact==='all'||e.impact===impact)
+      && (period==='week'||(period==='today'?dayKey(t)===dayKey(now):t>=now));
+  }).sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));
+  if(!events.length){
+    const tr=document.createElement('tr'),td=document.createElement('td');
+    td.colSpan=7;td.textContent='No events match these filters.';tr.append(td);body.append(tr);return;
+  }
+  for(const e of events){
+    const tr=document.createElement('tr'), t=Date.parse(e.date);
+    if(t<now)tr.className='past';
+    for(const [i,value] of [timeLabel(t),e.country,e.title,e.impact||'—',e.forecast||'—',e.previous||'—',e.actual||'—'].entries()){
+      const td=document.createElement('td');td.textContent=value;
+      if(i===3)td.className='impact-'+(['High','Medium','Low'].includes(e.impact)?e.impact.toLowerCase():'low');
+      tr.append(td);
+    }
+    body.append(tr);
+  }
+}
+async function loadCalendar(){
+  if(calendarLoading)return;
+  calendarLoading=true;$('calendarrefresh').disabled=true;
+  $('calendarfresh').textContent='Updating calendar…';
+  try{
+    const r=await fetch('/api/calendar');if(!r.ok)throw Error();
+    calendarData=await r.json();
+    $('calendarfresh').textContent='Feed checked '+localTime(calendarData.fetchedAt);
+    renderCalendar();
+  }catch{
+    $('calendarfresh').textContent='Calendar feed unavailable';
+    if(!calendarData){
+      $('calendarrows').innerHTML='<tr><td colspan="7">The calendar provider is unavailable. Use Refresh to retry.</td></tr>';
+    }else $('calendarfresh').textContent='Showing cached events · refresh failed';
+  }finally{calendarLoading=false;$('calendarrefresh').disabled=false;}
+}
+['calendarregion','calendarimpact','calendarperiod'].forEach(id=>$(id).onchange=renderCalendar);
+$('calendarrefresh').onclick=loadCalendar;
 function render(){
   const gold = instrument === 'gold';
   const q=current.find(x=>x.symbol===(gold?'GC=F':'^DJI')); if(!q||q.unavailable)return;
@@ -310,7 +357,7 @@ $('method').onclick=()=>{
   $('methoddialog').showModal();
 };
 $('timezone').onchange=()=>{
-  zone=$('timezone').value;localStorage.setItem('us30-zone',zone);tick();render();
+  zone=$('timezone').value;localStorage.setItem('us30-zone',zone);tick();render();renderCalendar();
 };
 $('chartwrap').addEventListener('pointermove',e=>{
   if(!plotted.length)return;
@@ -320,5 +367,5 @@ $('chartwrap').addEventListener('pointermove',e=>{
   tip.style.left=Math.max(0,Math.min(rect.width-125,e.clientX-rect.left-55))+'px';tip.style.top='4px';
 });
 $('chartwrap').addEventListener('pointerleave',()=>$('tooltip').hidden=true);
-current=sample();render();tick();load();loadDow();
-setInterval(tick,1000);setInterval(load,60000);setInterval(loadResearch,900000);setInterval(loadDow,600000);
+current=sample();render();tick();load();loadDow();loadCalendar();
+setInterval(tick,1000);setInterval(load,60000);setInterval(loadResearch,900000);setInterval(loadDow,600000);setInterval(loadCalendar,600000);

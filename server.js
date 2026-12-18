@@ -40,6 +40,23 @@ async function market(range, instrument) {
   return promise;
 }
 let researchCache;
+let calendarCache;
+async function economicCalendar() {
+  if(calendarCache && Date.now()-calendarCache.at<600000)return calendarCache.promise;
+  const promise=(async()=>{
+    const response=await fetch('https://nfs.faireconomy.media/ff_calendar_thisweek.json',{signal:AbortSignal.timeout(12000)});
+    if(!response.ok)throw Error('Calendar feed unavailable');
+    const data=await response.json();
+    if(!Array.isArray(data))throw Error('Invalid calendar');
+    return {fetchedAt:Date.now(),events:data.filter(e=>e.title&&Number.isFinite(Date.parse(e.date))).map(e=>({
+      title:String(e.title).slice(0,180),country:String(e.country||'').slice(0,8),date:e.date,
+      impact:String(e.impact||''),forecast:String(e.forecast||'').slice(0,40),
+      previous:String(e.previous||'').slice(0,40),actual:String(e.actual||'').slice(0,40)
+    }))};
+  })();
+  calendarCache={at:Date.now(),promise};
+  try{return await promise;}catch(error){calendarCache=null;throw error;}
+}
 // Constituent snapshot checked against DIA holdings on 2026-12-18.
 const dowStocks = ['MMM','AXP','AMGN','AMZN','AAPL','BA','CAT','CVX','CSCO','KO','DIS','GS','HD','HON','IBM','JNJ','JPM','MCD','MRK','MSFT','NKE','NVDA','CRM','SHW','TRV','UNH','V','WMT','PG','GOOGL'];
 async function dailySnapshot(symbol) {
@@ -145,6 +162,17 @@ http.createServer(async (req,res) => {
   if (url.pathname === '/api/dow-research') {
     res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});
     res.end(JSON.stringify(await dowResearch())); return;
+  }
+  if (url.pathname === '/api/calendar') {
+    try{
+      const data=await economicCalendar();
+      res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});
+      res.end(JSON.stringify(data));
+    }catch{
+      res.writeHead(503,{'Content-Type':'application/json','Cache-Control':'no-store'});
+      res.end(JSON.stringify({error:'Calendar feed unavailable'}));
+    }
+    return;
   }
   const file = files[url.pathname];
   if (!file) {res.writeHead(404);res.end();return;}

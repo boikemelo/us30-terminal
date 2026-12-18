@@ -10,7 +10,7 @@
 <body>
 <header class="topbar">
   <div class="brand"><div class="brandmark"><svg viewBox="0 0 32 32" fill="none"><path d="M5 22l7-8 5 4 10-12" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 6h7v7" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div>US30<span> / </span>Terminal<small>MARKET INTELLIGENCE</small></div></div>
-  <nav aria-label="Main navigation"><button class="nav active" data-target="overview">Overview</button><button class="nav" data-target="drivers">Market drivers</button><button class="nav" data-target="session">US session</button></nav>
+  <nav aria-label="Main navigation"><button class="nav active" data-target="overview">Overview</button><button class="nav" data-target="drivers">Market drivers</button><button class="nav" data-target="calendar">Economic calendar</button><button class="nav" data-target="session">US session</button></nav>
   <div class="topright"><span class="clockicon">◷</span><span id="clock">--:--:--</span><button id="settings" class="iconbtn" aria-label="Settings" title="Settings">⚙</button></div>
 </header>
 <main>
@@ -33,6 +33,19 @@
         <button id="method" class="method">How is the score calculated? ↗</button>
         <div class="nextopen"><span class="openicon">◷</span><div><small>Next US cash open</small><strong id="nextopen">—</strong></div><span id="countdown"></span></div>
       </article>
+    </div>
+  </section>
+  <section id="calendar" class="lower">
+    <div class="sectionheading"><div><div class="eyebrow muted">MACRO EVENTS</div><h2>Economic calendar</h2></div><span class="subtle" id="calendarfresh">Connecting feed</span></div>
+    <div class="panel researchpanel">
+      <div class="calendarfilters">
+        <label>Region <select id="calendarregion"><option value="USD">United States</option><option value="all">All currencies</option><option value="EUR">Euro area</option><option value="GBP">United Kingdom</option><option value="JPY">Japan</option><option value="CNY">China</option></select></label>
+        <label>Impact <select id="calendarimpact"><option value="all">All impacts</option><option value="High">High</option><option value="Medium">Medium</option><option value="Low">Low</option></select></label>
+        <label>Period <select id="calendarperiod"><option value="upcoming">Upcoming this week</option><option value="week">Full week</option><option value="today">Today</option></select></label>
+        <button id="calendarrefresh">Refresh</button>
+      </div>
+      <div class="tablewrap"><table class="dowtable calendartable"><thead><tr><th>Local time</th><th>Currency</th><th>Event</th><th>Impact</th><th>Forecast</th><th>Previous</th><th>Actual</th></tr></thead><tbody id="calendarrows"></tbody></table></div>
+      <p class="researchnote">Source <a href="https://www.forexfactory.com/calendar" target="_blank" rel="noreferrer">Forex Factory calendar ↗</a>. Times use your selected time zone. Forecasts and actuals appear when supplied by the feed. Check official releases at <a href="https://www.bls.gov/schedule/" target="_blank" rel="noreferrer">BLS</a>, <a href="https://www.bea.gov/news/schedule" target="_blank" rel="noreferrer">BEA</a> and the <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noreferrer">Federal Reserve</a>.</p>
     </div>
   </section>
   <section id="goldresearch" class="lower" hidden>
