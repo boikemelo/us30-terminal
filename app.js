@@ -15,7 +15,7 @@ const specs = [
 ];
 const fmt = (n,d=2) => Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const signed = n => (n >= 0 ? '+' : '−') + fmt(Math.abs(n)) + '%';
-let range = '1D', current = [], demo = true, requestId = 0, plotted = [], zone = localStorage.getItem('us30-zone') || 'auto';
+let range = '1D', instrument = 'us30', current = [], goldDaily = null, demo = true, requestId = 0, plotted = [], zone = localStorage.getItem('us30-zone') || 'auto';
 $('timezone').value = zone;
 function sample() {
   const duration = {'1m':23400000,'5m':23400000,'15m':432000000,'1h':2592000000,'1D':23400000,'1W':432000000,'1M':2592000000,'6M':15552000000}[range];
@@ -61,7 +61,15 @@ function spark(q,positive){
   return '<svg class="spark" viewBox="0 0 180 32" preserveAspectRatio="none" aria-hidden="true"><path d="'+d+'" fill="none" stroke="'+(positive?'#4cdbab':'#f17879')+'" stroke-width="1.7" stroke-linejoin="round"/></svg>';
 }
 function render(){
-  const q=current.find(x=>x.symbol==='^DJI'); if(!q)return;
+  const gold = instrument === 'gold';
+  const q=current.find(x=>x.symbol===(gold?'GC=F':'^DJI')); if(!q||q.unavailable)return;
+  $('overviewtitle').textContent=(gold?'Gold':'US30')+' market overview';
+  $('subtitle').textContent=gold?'Track gold futures, the dollar, yields and the US session outlook.':'Track the Dow, its key market drivers, and the US open outlook.';
+  $('tickericon').textContent=gold?'Au':'D';
+  $('tickername').textContent=gold?'Gold':'US30';
+  $('tickerdesc').textContent=gold?'Gold futures · USD / troy oz':'Dow Jones Industrial Average';
+  $('chart').setAttribute('aria-label',gold?'Gold price chart':'US30 price chart');
+  document.querySelector('.biashead h2').textContent=gold?'Gold US session bias':'US open bias';
   const change=(q.price/q.points[0][1]-1)*100;
   $('price').textContent=fmt(q.price);
   $('change').textContent=signed(change)+' · '+range;
@@ -69,7 +77,7 @@ function render(){
   drawChart(q);
   $('status').className='status'+(demo?' demo':'');
   $('status').innerHTML='<i></i> '+(demo?'Demo data':'Delayed feed');
-  $('feedlabel').textContent=demo?'Illustrative prices':'Yahoo Finance · cash index';
+  $('feedlabel').textContent=demo?'Illustrative prices':gold?'Yahoo Finance · gold futures':'Yahoo Finance · cash index';
   $('updated').textContent=demo?'Sample session':'As of '+localTime(q.time);
   $('drivergrid').innerHTML=specs.map(([s,name,short,role])=>{
     const v=current.find(x=>x.symbol===s);
@@ -78,8 +86,9 @@ function render(){
     return '<article class="driver"><div class="driverhead"><span class="drivericon">'+short+'</span><div><div class="drivername">'+name+'</div><div class="driversymbol">'+s+'</div></div></div><div class="drivervalue">'+fmt(v.price)+'</div><div class="driverchange '+(c<0?'negative':'')+'">'+signed(c)+'</div>'+spark(v,c>=0)+'<div class="driverrole">'+role+'</div></article>';
   }).join('');
   let sum=0, weight=0;
-  specs.forEach(([s,,,role,dir])=>{
-    const v=current.find(x=>x.symbol===s);
+  const inputs = gold ? [['GC=F',1],['DX-Y.NYB',-1],['^TNX',-1],['^VIX',1]] : specs.map(([s,,,,dir])=>[s,dir]);
+  inputs.forEach(([s,dir])=>{
+    const v=gold && s==='GC=F' ? (demo?current.find(x=>x.symbol===s):goldDaily) : current.find(x=>x.symbol===s);
     if(!dir||!v||v.unavailable)return;
     // Limit each input to prevent one volatile series dominating the score.
     const scale={'^VIX':4,'DX-Y.NYB':.6,'^TNX':2}[s] || 1;
@@ -97,12 +106,12 @@ function render(){
 async function load(){
   const id=++requestId;
   try{
-    const res=await fetch('/api/market?range='+range);
+    const res=await fetch('/api/market?range='+range+'&instrument='+instrument);
     if(!res.ok)throw Error();
     const data=await res.json();
     if(id!==requestId)return;
-    if(!data.quotes.find(x=>x.symbol==='^DJI'&&!x.unavailable))throw Error();
-    current=data.quotes;demo=false;
+    if(!data.quotes.find(x=>x.symbol===(instrument==='gold'?'GC=F':'^DJI')&&!x.unavailable))throw Error();
+    current=data.quotes;goldDaily=data.goldDaily;demo=false;
   }catch{
     if(id!==requestId)return;
     current=sample();demo=true;
@@ -165,12 +174,25 @@ $('ranges').addEventListener('click',e=>{
   document.querySelectorAll('[data-range]').forEach(x=>x.classList.toggle('selected',x===b));
   if(demo){current=sample();render()}load();
 });
+document.querySelector('.marketpicker').addEventListener('click',e=>{
+  const b=e.target.closest('[data-market]');if(!b||b.dataset.market===instrument)return;
+  instrument=b.dataset.market;
+  document.querySelectorAll('[data-market]').forEach(x=>x.classList.toggle('selected',x===b));
+  demo=true;current=sample();render();load();
+});
 document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>{
   document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x===b));
   $(b.dataset.target).scrollIntoView({behavior:'smooth'});
 }));
 $('settings').onclick=()=>$('settingsdialog').showModal();
-$('method').onclick=()=>$('methoddialog').showModal();
+const originalMethod = $('methoddialog').querySelector('form').innerHTML;
+$('method').onclick=()=>{
+  const form=$('methoddialog').querySelector('form');
+  form.innerHTML=instrument==='gold'
+    ? '<div class="dialoghead"><h2>Gold bias methodology</h2><button class="iconbtn" aria-label="Close">×</button></div><p>The score combines daily gold futures momentum with the US dollar, 10 year Treasury yield and VIX. A rising dollar or yield reduces the score. Rising gold or VIX increases it.</p><p>Each input is scaled and capped. Scores of 60 or above are bullish and 40 or below are bearish. At least three inputs are required.</p><p>These relationships can change. The score is an indicative model and does not predict the US session with certainty.</p><button class="save">Close</button>'
+    : originalMethod;
+  $('methoddialog').showModal();
+};
 $('timezone').onchange=()=>{
   zone=$('timezone').value;localStorage.setItem('us30-zone',zone);tick();render();
 };

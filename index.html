@@ -15,10 +15,11 @@
 </header>
 <main>
   <section id="overview">
-    <div class="intro"><div><div class="eyebrow"><i></i> MARKET DASHBOARD</div><h1>US30 market overview</h1><p class="subtitle">Track the Dow, its key market drivers, and the US open outlook.</p></div><div class="status" id="status"><i></i> Connecting feed</div></div>
+    <div class="intro"><div><div class="eyebrow"><i></i> MARKET DASHBOARD</div><h1 id="overviewtitle">US30 market overview</h1><p class="subtitle" id="subtitle">Track the Dow, its key market drivers, and the US open outlook.</p></div><div class="status" id="status"><i></i> Connecting feed</div></div>
+    <div class="marketpicker" role="group" aria-label="Select market"><button class="selected" data-market="us30">US30</button><button data-market="gold">Gold</button></div>
     <div class="hero">
       <article class="panel chartpanel">
-        <div class="panelhead"><div class="sectionlabel"><span class="tickericon">D</span><div><strong>US30</strong><small>Dow Jones Industrial Average</small></div></div><div class="ranges" id="ranges" aria-label="Chart timeframe"><button data-range="1m">1 min</button><button data-range="5m">5 min</button><button data-range="15m">15 min</button><button data-range="1h">1 hour</button><button class="selected" data-range="1D">1D</button><button data-range="1W">1W</button><button data-range="1M">1M</button><button data-range="6M">6M</button></div></div>
+        <div class="panelhead"><div class="sectionlabel"><span class="tickericon" id="tickericon">D</span><div><strong id="tickername">US30</strong><small id="tickerdesc">Dow Jones Industrial Average</small></div></div><div class="ranges" id="ranges" aria-label="Chart timeframe"><button data-range="1m">1 min</button><button data-range="5m">5 min</button><button data-range="15m">15 min</button><button data-range="1h">1 hour</button><button class="selected" data-range="1D">1D</button><button data-range="1W">1W</button><button data-range="1M">1M</button><button data-range="6M">6M</button></div></div>
         <div class="pricearea"><div id="price" class="price">—</div><div id="change" class="change">—</div></div>
         <div class="chartwrap" id="chartwrap"><svg id="chart" role="img" aria-label="US30 price chart" viewBox="0 0 760 250" preserveAspectRatio="none"></svg><div id="tooltip" class="tooltip" hidden></div></div>
         <div class="chartfoot"><span><i class="dot"></i> <span id="feedlabel">Connecting</span></span><span id="updated">—</span></div>
