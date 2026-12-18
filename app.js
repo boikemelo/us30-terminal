@@ -16,6 +16,7 @@ const specs = [
 const fmt = (n,d=2) => Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const signed = n => (n >= 0 ? '+' : '−') + fmt(Math.abs(n)) + '%';
 let range = '1D', instrument = 'us30', current = [], goldDaily = null, demo = true, requestId = 0, plotted = [], zone = localStorage.getItem('us30-zone') || 'auto';
+let research = null, researchAt = 0, researchLoading = false;
 $('timezone').value = zone;
 function sample() {
   const duration = {'1m':23400000,'5m':23400000,'15m':432000000,'1h':2592000000,'1D':23400000,'1W':432000000,'1M':2592000000,'6M':15552000000}[range];
@@ -60,6 +61,54 @@ function spark(q,positive){
   const d=points.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
   return '<svg class="spark" viewBox="0 0 180 32" preserveAspectRatio="none" aria-hidden="true"><path d="'+d+'" fill="none" stroke="'+(positive?'#4cdbab':'#f17879')+'" stroke-width="1.7" stroke-linejoin="round"/></svg>';
 }
+function researchCard(name,value,detail){
+  return '<div class="researchitem"><strong>'+name+'</strong><b>'+value+'</b><small>'+detail+'</small></div>';
+}
+function renderResearch(){
+  const gold=instrument==='gold';
+  $('goldresearch').hidden=!gold;
+  if(!gold)return;
+  const labels={DFII10:'US 10Y real yield',DFII5:'US 5Y real yield',T10YIE:'10Y breakeven inflation',DGS2:'US 2Y Treasury yield'};
+  if(research){
+    $('macrocards').innerHTML=research.macro.map(v=>{
+      if(v.unavailable)return researchCard(labels[v.id],'—','FRED unavailable');
+      const bp=(v.value-v.previous)*100;
+      return researchCard(labels[v.id],fmt(v.value)+'%',(bp>=0?'+':'−')+fmt(Math.abs(bp),1)+' bp · '+v.date+' · FRED');
+    }).join('');
+    const names={'GLD':'Gold ETF · GLD','GDX':'Gold miners · GDX','SI=F':'Silver futures','HG=F':'Copper futures'};
+    $('crosscards').innerHTML=research.markets.map(v=>{
+      const id=v.symbol||v.id;
+      return v.unavailable?researchCard(names[id]||id,'—','Feed unavailable'):researchCard(names[id]||id,fmt(v.price),signed(pct(v))+' · delayed');
+    }).join('');
+  }else{
+    $('macrocards').textContent='Loading daily data…';
+    $('crosscards').textContent='Loading related markets…';
+  }
+  const p=research?.positioning;
+  const position=p ? researchCard('Managed money net',fmt(p.net,0),(p.change>=0?'+':'−')+fmt(Math.abs(p.change),0)+' contracts weekly · '+p.date)
+    +researchCard('Gold open interest',fmt(p.interest,0),'CFTC futures only · '+p.date)
+    :researchCard('Managed money net','—',research?'CFTC unavailable':'Loading CFTC data');
+  const q=current.find(x=>x.symbol==='GC=F'&&!x.unavailable);
+  let levels='';
+  if(q){
+    const values=q.points.map(p=>p[1]), avg=n=>values.length>=n?fmt(values.slice(-n).reduce((a,b)=>a+b,0)/n):'—';
+    levels=researchCard('Selected range low',fmt(Math.min(...values)),'Lowest observed close')
+      +researchCard('Selected range high',fmt(Math.max(...values)),'Highest observed close')
+      +researchCard('20 bar average',avg(20),'Selected chart interval')
+      +researchCard('50 bar average',avg(50),'Selected chart interval');
+  }
+  $('positioncards').innerHTML=position+levels;
+}
+async function loadResearch(){
+  if(instrument!=='gold'||researchLoading||Date.now()-researchAt<900000)return;
+  researchLoading=true;
+  try{
+    const r=await fetch('/api/gold-research');
+    if(!r.ok)throw Error();
+    research=await r.json();researchAt=Date.now();
+  }catch{research={macro:Object.keys({DFII10:1,DFII5:1,T10YIE:1,DGS2:1}).map(id=>({id,unavailable:true})),markets:[],positioning:null};}
+  finally{researchLoading=false;render();}
+}
 function render(){
   const gold = instrument === 'gold';
   const q=current.find(x=>x.symbol===(gold?'GC=F':'^DJI')); if(!q||q.unavailable)return;
@@ -86,7 +135,8 @@ function render(){
     return '<article class="driver"><div class="driverhead"><span class="drivericon">'+short+'</span><div><div class="drivername">'+name+'</div><div class="driversymbol">'+s+'</div></div></div><div class="drivervalue">'+fmt(v.price)+'</div><div class="driverchange '+(c<0?'negative':'')+'">'+signed(c)+'</div>'+spark(v,c>=0)+'<div class="driverrole">'+role+'</div></article>';
   }).join('');
   let sum=0, weight=0;
-  const inputs = gold ? [['GC=F',1],['DX-Y.NYB',-1],['^TNX',-1],['^VIX',1]] : specs.map(([s,,,,dir])=>[s,dir]);
+  const real = !demo && gold ? research?.macro.find(v=>v.id==='DFII10'&&!v.unavailable && Date.now()-Date.parse(v.date)<7*86400000) : null;
+  const inputs = gold ? [['GC=F',1],['DX-Y.NYB',-1],...(real?[]:[['^TNX',-1]]),['^VIX',1]] : specs.map(([s,,,,dir])=>[s,dir]);
   inputs.forEach(([s,dir])=>{
     const v=gold && s==='GC=F' ? (demo?current.find(x=>x.symbol===s):goldDaily) : current.find(x=>x.symbol===s);
     if(!dir||!v||v.unavailable)return;
@@ -94,6 +144,7 @@ function render(){
     const scale={'^VIX':4,'DX-Y.NYB':.6,'^TNX':2}[s] || 1;
     sum+=Math.max(-1,Math.min(1,pct(v)/scale))*dir; weight++;
   });
+  if(real){sum+=Math.max(-1,Math.min(1,-(real.value-real.previous)/.05));weight++;}
   const score=weight?Math.round(50+45*sum/weight):50;
   const label=score>=60?'Bullish':score<=40?'Bearish':'Neutral';
   const color=label==='Bullish'?'#4cdbab':label==='Bearish'?'#f17879':'#e9b965';
@@ -102,6 +153,7 @@ function render(){
   $('score').textContent=weight<3?'Insufficient inputs':'Score '+score+' / 100';
   $('needle').style.transform='rotate('+((score-50)*1.65)+'deg)';
   $('biasdesc').textContent=weight<3?'More cross market inputs are needed.':(demo?'Illustrative model: ':'Indicative model: ')+(label==='Bullish'?'risk signals lean upward.':label==='Bearish'?'risk signals lean downward.':'cross market signals are mixed.')+' Based on '+weight+' inputs.';
+  renderResearch();
 }
 async function load(){
   const id=++requestId;
@@ -178,7 +230,7 @@ document.querySelector('.marketpicker').addEventListener('click',e=>{
   const b=e.target.closest('[data-market]');if(!b||b.dataset.market===instrument)return;
   instrument=b.dataset.market;
   document.querySelectorAll('[data-market]').forEach(x=>x.classList.toggle('selected',x===b));
-  demo=true;current=sample();render();load();
+  demo=true;current=sample();render();load();loadResearch();
 });
 document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>{
   document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x===b));
@@ -189,7 +241,7 @@ const originalMethod = $('methoddialog').querySelector('form').innerHTML;
 $('method').onclick=()=>{
   const form=$('methoddialog').querySelector('form');
   form.innerHTML=instrument==='gold'
-    ? '<div class="dialoghead"><h2>Gold bias methodology</h2><button class="iconbtn" aria-label="Close">×</button></div><p>The score combines daily gold futures momentum with the US dollar, 10 year Treasury yield and VIX. A rising dollar or yield reduces the score. Rising gold or VIX increases it.</p><p>Each input is scaled and capped. Scores of 60 or above are bullish and 40 or below are bearish. At least three inputs are required.</p><p>These relationships can change. The score is an indicative model and does not predict the US session with certainty.</p><button class="save">Close</button>'
+    ? '<div class="dialoghead"><h2>Gold bias methodology</h2><button class="iconbtn" aria-label="Close">×</button></div><p>The score combines daily gold futures momentum with the US dollar, 10 year real yield and VIX. When recent real yield data is unavailable, the nominal 10 year yield is used. A rising dollar or yield reduces the score. Rising gold or VIX increases it.</p><p>Each input is scaled and capped. Scores of 60 or above are bullish and 40 or below are bearish. At least three inputs are required. Weekly positioning and longer term demand are context only.</p><p>These relationships can change. The score is an indicative model and does not predict the US session with certainty.</p><button class="save">Close</button>'
     : originalMethod;
   $('methoddialog').showModal();
 };
@@ -205,4 +257,4 @@ $('chartwrap').addEventListener('pointermove',e=>{
 });
 $('chartwrap').addEventListener('pointerleave',()=>$('tooltip').hidden=true);
 current=sample();render();tick();load();
-setInterval(tick,1000);setInterval(load,60000);
+setInterval(tick,1000);setInterval(load,60000);setInterval(loadResearch,900000);

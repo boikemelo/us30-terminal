@@ -39,6 +39,43 @@ async function market(range, instrument) {
   cache.set(key,{at:Date.now(),promise});
   return promise;
 }
+let researchCache;
+async function fredSeries(id) {
+  const response = await fetch('https://fred.stlouisfed.org/graph/fredgraph.csv?id=' + id, {signal:AbortSignal.timeout(12000)});
+  if (!response.ok) throw Error('FRED unavailable');
+  const rows = (await response.text()).trim().split(/\r?\n/).slice(1)
+    .map(line => line.split(',')).filter(([date,value]) => /^\d{4}-\d\d-\d\d$/.test(date) && value !== '.' && value !== '' && Number.isFinite(Number(value)));
+  if (rows.length < 2) throw Error('No observations');
+  const [date,value] = rows.at(-1), [,previous] = rows.at(-2);
+  return {id,date,value:Number(value),previous:Number(previous)};
+}
+async function goldPositioning() {
+  const url = new URL('https://publicreporting.cftc.gov/resource/72hh-3qpy.json');
+  url.searchParams.set('cftc_commodity_code','088691');
+  url.searchParams.set('$order','report_date_as_yyyy_mm_dd DESC');
+  url.searchParams.set('$limit','2');
+  const response = await fetch(url,{signal:AbortSignal.timeout(12000)});
+  if (!response.ok) throw Error('CFTC unavailable');
+  const rows = await response.json();
+  if (rows.length < 2) throw Error('No positioning');
+  const parse = r => ({date:r.report_date_as_yyyy_mm_dd.slice(0,10),long:Number(r.m_money_positions_long_all),short:Number(r.m_money_positions_short_all),interest:Number(r.open_interest_all)});
+  const latest = parse(rows[0]), prior = parse(rows[1]);
+  if (![latest.long,latest.short,latest.interest,prior.long,prior.short].every(Number.isFinite)) throw Error('Invalid positioning');
+  return {...latest,net:latest.long-latest.short,change:latest.long-latest.short-(prior.long-prior.short)};
+}
+async function goldResearch() {
+  if (researchCache && Date.now()-researchCache.at < 900000) return researchCache.promise;
+  const ids = ['DFII10','DFII5','T10YIE','DGS2'];
+  const symbols = ['GLD','GDX','SI=F','HG=F'];
+  const safe = (fn,id) => fn(id).catch(() => ({id,unavailable:true}));
+  const promise = Promise.all([
+    Promise.all(ids.map(id=>safe(fredSeries,id))),
+    Promise.all(symbols.map(s=>safe(()=>quote(s,'1D'),s))),
+    goldPositioning().catch(()=>null)
+  ]).then(([macro,markets,positioning])=>({macro,markets,positioning}));
+  researchCache = {at:Date.now(),promise};
+  return promise;
+}
 const files = {'/':'index.html','/index.html':'index.html','/style.css':'style.css','/app.js':'app.js'};
 http.createServer(async (req,res) => {
   const url = new URL(req.url,'http://localhost');
@@ -50,6 +87,10 @@ http.createServer(async (req,res) => {
     const range = Object.hasOwn(ranges,url.searchParams.get('range')) ? url.searchParams.get('range') : '1D';
     res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});
     res.end(JSON.stringify(await market(range,url.searchParams.get('instrument') === 'gold' ? 'gold' : 'us30'))); return;
+  }
+  if (url.pathname === '/api/gold-research') {
+    res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});
+    res.end(JSON.stringify(await goldResearch())); return;
   }
   const file = files[url.pathname];
   if (!file) {res.writeHead(404);res.end();return;}
