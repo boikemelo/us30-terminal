@@ -17,6 +17,7 @@ const fmt = (n,d=2) => Number(n).toLocaleString('en-US',{minimumFractionDigits:d
 const signed = n => (n >= 0 ? '+' : '−') + fmt(Math.abs(n)) + '%';
 let range = '1D', instrument = 'us30', current = [], goldDaily = null, demo = true, requestId = 0, plotted = [], zone = localStorage.getItem('us30-zone') || 'auto';
 let research = null, researchAt = 0, researchLoading = false;
+let dowData = null, dowAt = 0, dowLoading = false, dowAll = false, dowSort = 'impact';
 $('timezone').value = zone;
 function sample() {
   const duration = {'1m':23400000,'5m':23400000,'15m':432000000,'1h':2592000000,'1D':23400000,'1W':432000000,'1M':2592000000,'6M':15552000000}[range];
@@ -109,6 +110,57 @@ async function loadResearch(){
   }catch{research={macro:Object.keys({DFII10:1,DFII5:1,T10YIE:1,DGS2:1}).map(id=>({id,unavailable:true})),markets:[],positioning:null};}
   finally{researchLoading=false;render();}
 }
+function renderDow(){
+  const active=instrument==='us30';
+  $('dowresearch').hidden=!active;
+  if(!active)return;
+  if(!dowData)return;
+  const stocks=dowData.stocks.filter(s=>!s.unavailable), complete=stocks.length===dowData.stocks.length;
+  const base=stocks.reduce((a,s)=>a+s.previous,0);
+  const index=current.find(x=>x.symbol==='^DJI'&&!x.unavailable);
+  const up=stocks.filter(s=>s.price>s.previous).length, down=stocks.filter(s=>s.price<s.previous).length;
+  $('dowbreadth').innerHTML=researchCard('Advancing',up,'Of '+stocks.length+' quoted stocks')
+    +researchCard('Declining',down,'Flat '+(stocks.length-up-down))
+    +researchCard('Quote coverage',stocks.length+' / '+dowData.stocks.length,complete?'Full constituent set':'Partial data');
+  const rows=stocks.map(s=>({...s,change:pct(s),weight:complete?s.previous/base*100:null,impact:complete&&index&&!demo?(s.price-s.previous)/base*index.previous:null}));
+  rows.sort((a,b)=>dowSort==='weight'?(b.weight||0)-(a.weight||0):dowSort==='change'?b.change-a.change:Math.abs(b.impact||0)-Math.abs(a.impact||0));
+  const visible=dowAll?rows:rows.slice(0,10);
+  const signedNum=n=>(n>=0?'+':'−')+fmt(Math.abs(n),1);
+  $('dowrows').innerHTML=visible.map(s=>'<tr><td><strong>'+s.symbol+'</strong></td><td>'+fmt(s.price)+'</td><td class="'+(s.change>=0?'uptext':'downtext')+'">'+signed(s.change)+'</td><td>'+(s.weight===null?'—':fmt(s.weight,2)+'%')+'</td><td>'+(s.impact===null?'—':signedNum(s.impact))+'</td></tr>').join('');
+  $('showdow').textContent=dowAll?'Show top 10':'Show all '+stocks.length;
+  $('sortdow').textContent='Sort by '+(dowSort==='impact'?'absolute impact':dowSort==='weight'?'weight':'daily change')+' ↻';
+  const p=dowData.positioning;
+  const markets=Object.fromEntries(dowData.markets.map(m=>[m.symbol,m]));
+  const fundNames={SPY:'S&P 500 · SPY',RSP:'Equal weight S&P · RSP',IWM:'Small caps · IWM',QQQ:'Nasdaq 100 · QQQ'};
+  $('dowposition').innerHTML=Object.entries(fundNames).map(([s,n])=>markets[s]&&!markets[s].unavailable
+    ?researchCard(n,signed(pct(markets[s])),'Daily price change') : researchCard(n,'—','Feed unavailable')).join('')
+    +(p?researchCard('Leveraged funds net',fmt(p.net,0),signedNum(p.change)+' contracts since prior report · '+p.date)
+      +researchCard('YM open interest',fmt(p.interest,0),'CFTC · '+p.date):researchCard('YM positioning','—','CFTC unavailable'));
+  const sectors={XLB:'Materials',XLE:'Energy',XLF:'Financials',XLI:'Industrials',XLV:'Health care',XLK:'Technology',XLY:'Consumer discretionary',XLP:'Consumer staples',XLC:'Communication services',HYG:'High yield bonds',LQD:'Investment grade bonds'};
+  $('dowsectors').innerHTML=Object.entries(sectors).map(([s,n])=>markets[s]&&!markets[s].unavailable
+    ?researchCard(n,signed(pct(markets[s])),s+' · daily change'):researchCard(n,'—','Feed unavailable')).join('');
+  const macroNames={DGS2:'US 2Y yield',DGS10:'US 10Y yield',T10Y2Y:'10Y minus 2Y yield',BAMLH0A0HYM2:'High yield spread',NFCI:'Financial conditions',ICSA:'Initial jobless claims'};
+  $('dowmacro').innerHTML=dowData.macro.map(v=>v.unavailable?researchCard(macroNames[v.id],'—','FRED unavailable')
+    :researchCard(macroNames[v.id],v.id==='ICSA'?fmt(v.value,0):v.id==='NFCI'?fmt(v.value):fmt(v.value)+'%',v.date+' · FRED')).join('');
+  const q=current.find(x=>x.symbol==='^DJI'&&!x.unavailable);
+  if(q){
+    const v=q.points.map(p=>p[1]), avg=n=>v.length<n?'—':fmt(v.slice(-n).reduce((a,b)=>a+b,0)/n,1);
+    $('dowlevels').innerHTML=researchCard('Range low',fmt(Math.min(...v),1),'Selected closing prices')
+      +researchCard('Range high',fmt(Math.max(...v),1),'Selected closing prices')
+      +researchCard('20 bar average',avg(20),'Selected interval')
+      +researchCard('50 bar average',avg(50),'Selected interval');
+  }
+}
+async function loadDow(){
+  if(instrument!=='us30'||dowLoading||Date.now()-dowAt<600000)return;
+  dowLoading=true;
+  try{
+    const r=await fetch('/api/dow-research');if(!r.ok)throw Error();
+    dowData=await r.json();dowAt=Date.now();
+  }catch{
+    $('dowbreadth').textContent='Dow research feeds unavailable. Refresh to try again.';
+  }finally{dowLoading=false;render();}
+}
 function render(){
   const gold = instrument === 'gold';
   const q=current.find(x=>x.symbol===(gold?'GC=F':'^DJI')); if(!q||q.unavailable)return;
@@ -145,6 +197,12 @@ function render(){
     sum+=Math.max(-1,Math.min(1,pct(v)/scale))*dir; weight++;
   });
   if(real){sum+=Math.max(-1,Math.min(1,-(real.value-real.previous)/.05));weight++;}
+  if(!gold&&!demo&&dowData){
+    const fresh=dowData.stocks.filter(s=>!s.unavailable&&Date.now()-s.time>=0&&Date.now()-s.time<8*3600000);
+    if(fresh.length>=20){
+      sum+=fresh.reduce((a,s)=>a+Math.sign(s.price-s.previous),0)/fresh.length;weight++;
+    }
+  }
   const score=weight?Math.round(50+45*sum/weight):50;
   const label=score>=60?'Bullish':score<=40?'Bearish':'Neutral';
   const color=label==='Bullish'?'#4cdbab':label==='Bearish'?'#f17879':'#e9b965';
@@ -154,6 +212,7 @@ function render(){
   $('needle').style.transform='rotate('+((score-50)*1.65)+'deg)';
   $('biasdesc').textContent=weight<3?'More cross market inputs are needed.':(demo?'Illustrative model: ':'Indicative model: ')+(label==='Bullish'?'risk signals lean upward.':label==='Bearish'?'risk signals lean downward.':'cross market signals are mixed.')+' Based on '+weight+' inputs.';
   renderResearch();
+  renderDow();
 }
 async function load(){
   const id=++requestId;
@@ -230,14 +289,19 @@ document.querySelector('.marketpicker').addEventListener('click',e=>{
   const b=e.target.closest('[data-market]');if(!b||b.dataset.market===instrument)return;
   instrument=b.dataset.market;
   document.querySelectorAll('[data-market]').forEach(x=>x.classList.toggle('selected',x===b));
-  demo=true;current=sample();render();load();loadResearch();
+  demo=true;current=sample();render();load();loadResearch();loadDow();
 });
+$('sortdow').onclick=()=>{dowSort=dowSort==='impact'?'weight':dowSort==='weight'?'change':'impact';renderDow()};
+$('showdow').onclick=()=>{dowAll=!dowAll;renderDow()};
 document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>{
   document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x===b));
   $(b.dataset.target).scrollIntoView({behavior:'smooth'});
 }));
 $('settings').onclick=()=>$('settingsdialog').showModal();
-const originalMethod = $('methoddialog').querySelector('form').innerHTML;
+const originalMethod = $('methoddialog').querySelector('form').innerHTML.replace(
+  'Each input is capped and equally weighted after scaling.',
+  'Each input is capped and equally weighted after scaling. Recent Dow constituent breadth adds one input when at least 20 quotes are available.'
+);
 $('method').onclick=()=>{
   const form=$('methoddialog').querySelector('form');
   form.innerHTML=instrument==='gold'
@@ -256,5 +320,5 @@ $('chartwrap').addEventListener('pointermove',e=>{
   tip.style.left=Math.max(0,Math.min(rect.width-125,e.clientX-rect.left-55))+'px';tip.style.top='4px';
 });
 $('chartwrap').addEventListener('pointerleave',()=>$('tooltip').hidden=true);
-current=sample();render();tick();load();
-setInterval(tick,1000);setInterval(load,60000);setInterval(loadResearch,900000);
+current=sample();render();tick();load();loadDow();
+setInterval(tick,1000);setInterval(load,60000);setInterval(loadResearch,900000);setInterval(loadDow,600000);

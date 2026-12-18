@@ -40,6 +40,56 @@ async function market(range, instrument) {
   return promise;
 }
 let researchCache;
+// Constituent snapshot checked against DIA holdings on 2026-12-18.
+const dowStocks = ['MMM','AXP','AMGN','AMZN','AAPL','BA','CAT','CVX','CSCO','KO','DIS','GS','HD','HON','IBM','JNJ','JPM','MCD','MRK','MSFT','NKE','NVDA','CRM','SHW','TRV','UNH','V','WMT','PG','GOOGL'];
+async function dailySnapshot(symbol) {
+  const endpoint = '/v8/finance/chart/' + encodeURIComponent(symbol) + '?interval=1d&range=5d';
+  let response;
+  for (const host of ['query1','query2']) {
+    try {
+      response = await fetch('https://' + host + '.finance.yahoo.com' + endpoint,{signal:AbortSignal.timeout(6000),headers:{'User-Agent':'Mozilla/5.0'}});
+      if (response.ok) break;
+    } catch {}
+  }
+  if (!response?.ok) throw Error('Quote unavailable');
+  const data=(await response.json()).chart.result[0], meta=data.meta;
+  const closes=data.indicators.quote[0].close.filter(Number.isFinite);
+  const price=meta.regularMarketPrice, previous=closes.at(-2) || meta.previousClose;
+  if (!Number.isFinite(price) || !Number.isFinite(previous) || previous<=0) throw Error('Invalid quote');
+  return {symbol,price,previous,time:meta.regularMarketTime*1000};
+}
+let dowResearchCache;
+async function dowPositioning() {
+  const url=new URL('https://publicreporting.cftc.gov/resource/gpe5-46if.json');
+  url.searchParams.set('$where',"cftc_contract_market_code='124603'");
+  url.searchParams.set('$order','report_date_as_yyyy_mm_dd DESC');
+  url.searchParams.set('$limit','2');
+  const r=await fetch(url,{signal:AbortSignal.timeout(12000)});
+  if(!r.ok)throw Error('CFTC unavailable');
+  const rows=await r.json();
+  if(rows.length<2)throw Error('No reports');
+  const parse=x=>({date:x.report_date_as_yyyy_mm_dd.slice(0,10),long:Number(x.lev_money_positions_long),short:Number(x.lev_money_positions_short),interest:Number(x.open_interest_all)});
+  const a=parse(rows[0]),b=parse(rows[1]);
+  if(![a.long,a.short,a.interest,b.long,b.short].every(Number.isFinite))throw Error('Invalid report');
+  return {...a,net:a.long-a.short,change:a.long-a.short-b.long+b.short};
+}
+async function dowResearch() {
+  if (dowResearchCache && Date.now()-dowResearchCache.at < 600000) return dowResearchCache.promise;
+  const sectors=['XLB','XLE','XLF','XLI','XLV','XLK','XLY','XLP','XLC','SPY','RSP','IWM','QQQ','HYG','LQD'];
+  const all=[...dowStocks,...sectors];
+  const promise=(async()=>{
+    const positioning=dowPositioning().catch(()=>null);
+    const macroPromise=Promise.all(['DGS2','DGS10','T10Y2Y','BAMLH0A0HYM2','NFCI','ICSA'].map(id=>fredSeries(id).catch(()=>({id,unavailable:true}))));
+    const quotes=[];
+    for(let i=0;i<all.length;i+=8){
+      const batch=await Promise.all(all.slice(i,i+8).map(s=>dailySnapshot(s).catch(()=>({symbol:s,unavailable:true}))));
+      quotes.push(...batch);
+    }
+    return {stocks:quotes.slice(0,dowStocks.length),markets:quotes.slice(dowStocks.length),macro:await macroPromise,positioning:await positioning};
+  })();
+  dowResearchCache={at:Date.now(),promise};
+  return promise;
+}
 async function fredSeries(id) {
   const response = await fetch('https://fred.stlouisfed.org/graph/fredgraph.csv?id=' + id, {signal:AbortSignal.timeout(12000)});
   if (!response.ok) throw Error('FRED unavailable');
@@ -91,6 +141,10 @@ http.createServer(async (req,res) => {
   if (url.pathname === '/api/gold-research') {
     res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});
     res.end(JSON.stringify(await goldResearch())); return;
+  }
+  if (url.pathname === '/api/dow-research') {
+    res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});
+    res.end(JSON.stringify(await dowResearch())); return;
   }
   const file = files[url.pathname];
   if (!file) {res.writeHead(404);res.end();return;}

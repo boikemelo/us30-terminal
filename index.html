@@ -68,6 +68,37 @@
       <p class="researchnote">Framework informed by the <a href="https://www.gold.org/goldhub/tools/gold-return-attribution-model" target="_blank" rel="noreferrer">World Gold Council attribution model</a>. Relationships vary over time.</p>
     </div>
   </section>
+  <section id="dowresearch" class="lower">
+    <div class="sectionheading"><div><div class="eyebrow muted">DOW RESEARCH</div><h2>What drives US30</h2></div><span class="subtle">Market data and research</span></div>
+    <div class="researchpanel panel">
+      <h3>Dow constituents</h3><p>The Dow is price weighted. Higher priced shares have more influence on the index. Estimated contributions use the change in each share price and the prior index level.</p>
+      <div id="dowbreadth" class="researchgrid"><span>Loading constituent data…</span></div>
+      <div class="tabletools"><button id="sortdow">Sort by absolute impact</button><button id="showdow">Show all 30</button></div>
+      <div class="tablewrap"><table class="dowtable"><thead><tr><th>Stock</th><th>Price</th><th>Change</th><th>Weight*</th><th>Est. points*</th></tr></thead><tbody id="dowrows"></tbody></table></div>
+      <p class="researchnote">* Estimates use previous closing prices and require all 30 quotes. Corporate actions and feed timing can affect the result. Constituents follow the December 2026 DIA snapshot. <a href="https://www.ssga.com/us/en/intermediary/etfs/state-street-spdr-dow-jones-industrial-average-etf-trust-dia" target="_blank" rel="noreferrer">DIA holdings ↗</a></p>
+    </div>
+    <div class="researchpanel panel"><h3>Market breadth and futures positioning</h3><p>Compare participation across the Dow with broader US equity funds. Futures positioning is a delayed CFTC report.</p><div id="dowposition" class="researchgrid"></div></div>
+    <div class="researchpanel panel"><h3>Sector performance</h3><p>Daily ETF price changes show which sectors are leading or lagging.</p><div id="dowsectors" class="researchgrid"></div></div>
+    <div class="researchpanel panel"><h3>Rates, credit and economic conditions</h3><p>Yield curves, credit spreads and financial conditions help frame equity risk. Published data have their own release dates.</p><div id="dowmacro" class="researchgrid"></div></div>
+    <div class="researchpanel panel"><h3>Technical levels</h3><p>Observed closing ranges and moving averages for the selected chart interval.</p><div id="dowlevels" class="researchgrid"></div></div>
+    <div class="researchpanel panel"><h3>US30 driver guide</h3><p>Use these sources to follow events and forces that can move the Dow.</p>
+      <div class="guidegrid">
+        <div><strong>Dow futures</strong><p>YM trades beyond cash hours and can indicate the overnight direction. Futures can differ from the cash index.</p><a href="https://www.cmegroup.com/markets/equities/dow-jones/e-mini-dow/overview" target="_blank" rel="noreferrer">CME E-mini Dow ↗</a></div>
+        <div><strong>Company earnings</strong><p>Results, guidance and buybacks can move individual Dow stocks. High priced shares have greater index influence.</p><a href="https://finance.yahoo.com/calendar/earnings/" target="_blank" rel="noreferrer">Earnings calendar ↗</a></div>
+        <div><strong>Federal Reserve</strong><p>Policy decisions and speeches change rate expectations and equity valuations.</p><a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noreferrer">FOMC calendar ↗</a></div>
+        <div><strong>Inflation and jobs</strong><p>CPI, payrolls and wages can shift expectations for growth and rates.</p><a href="https://www.bls.gov/schedule/" target="_blank" rel="noreferrer">BLS releases ↗</a></div>
+        <div><strong>Growth and spending</strong><p>GDP, PCE inflation and consumer spending influence earnings expectations.</p><a href="https://www.bea.gov/news/schedule" target="_blank" rel="noreferrer">BEA releases ↗</a></div>
+        <div><strong>Bond yields and credit</strong><p>Higher discount rates or widening credit spreads can pressure equities, depending on growth.</p><a href="https://fred.stlouisfed.org/series/BAMLH0A0HYM2" target="_blank" rel="noreferrer">High yield spreads ↗</a></div>
+        <div><strong>Dollar and commodities</strong><p>Currency moves affect overseas earnings. Oil can influence energy shares and inflation expectations.</p></div>
+        <div><strong>Risk and volatility</strong><p>VIX, geopolitical shocks and liquidity stress can alter risk appetite rapidly.</p></div>
+        <div><strong>Market breadth</strong><p>Advancing versus declining stocks and equal weight funds help show whether a rally is broad.</p></div>
+        <div><strong>Sector rotation</strong><p>Financials, industrials, technology and other sectors respond differently to rates and growth.</p></div>
+        <div><strong>Options and rebalancing</strong><p>Expiry, index changes and closing auctions can increase trading volume. Effects vary by session.</p><a href="https://www.nyse.com/trade/hours-calendars" target="_blank" rel="noreferrer">NYSE calendar ↗</a></div>
+        <div><strong>Futures positioning</strong><p>CFTC reports show how leveraged funds are positioned in E-mini Dow futures. Reports describe earlier positions.</p><a href="https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm" target="_blank" rel="noreferrer">CFTC reports ↗</a></div>
+      </div>
+      <p class="researchnote">Index calculation and weighting follow the <a href="https://www.spglobal.com/spdji/en/methodology/article/dow-jones-averages-methodology/" target="_blank" rel="noreferrer">S&P Dow Jones methodology ↗</a>.</p>
+    </div>
+  </section>
   <section id="drivers" class="lower"><div class="sectionheading"><div><div class="eyebrow muted">CROSS MARKET SIGNALS</div><h2>Market drivers</h2></div><span class="subtle">Key inputs to the outlook</span></div><div class="drivergrid" id="drivergrid"></div></section>
   <section id="session" class="lower sessionpanel"><div class="sectionheading"><div><div class="eyebrow muted">SESSION PLANNER</div><h2>US cash session</h2></div></div><div class="sessiongrid"><div><small>New York open</small><strong>09:30 ET</strong></div><div><small>Your local open</small><strong id="localopen">—</strong></div><div><small>New York close</small><strong>16:00 ET</strong></div></div><p>Cash hours follow the NYSE calendar. Local times shift with daylight saving changes. Check scheduled releases before trading.</p><div class="links"><a href="https://www.nyse.com/trade/hours-calendars" target="_blank" rel="noreferrer">NYSE holidays ↗</a><a href="https://www.bls.gov/schedule/" target="_blank" rel="noreferrer">US economic releases ↗</a><a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noreferrer">FOMC calendar ↗</a></div></section>
   <footer>US30 Terminal <span>·</span> Indicative analysis only. Market data may be delayed. No guaranteed direction.</footer>
