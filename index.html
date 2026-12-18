@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1019">
+<title>US30 Terminal | Dow Jones Market Dashboard and US Open Bias</title>
+<meta name="description" content="Track US30 and the Dow Jones with futures, volatility, dollar, Treasury yields, sector signals and an indicative US market open bias.">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="brandmark"><svg viewBox="0 0 32 32" fill="none"><path d="M5 22l7-8 5 4 10-12" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 6h7v7" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div>US30<span> / </span>Terminal<small>MARKET INTELLIGENCE</small></div></div>
+  <nav aria-label="Main navigation"><button class="nav active" data-target="overview">Overview</button><button class="nav" data-target="drivers">Market drivers</button><button class="nav" data-target="session">US session</button></nav>
+  <div class="topright"><span class="clockicon">◷</span><span id="clock">--:--:--</span><button id="settings" class="iconbtn" aria-label="Settings" title="Settings">⚙</button></div>
+</header>
+<main>
+  <section id="overview">
+    <div class="intro"><div><div class="eyebrow"><i></i> MARKET DASHBOARD</div><h1>US30 market overview</h1><p class="subtitle">Track the Dow, its key market drivers, and the US open outlook.</p></div><div class="status" id="status"><i></i> Connecting feed</div></div>
+    <div class="hero">
+      <article class="panel chartpanel">
+        <div class="panelhead"><div class="sectionlabel"><span class="tickericon">D</span><div><strong>US30</strong><small>Dow Jones Industrial Average</small></div></div><div class="ranges" id="ranges"><button class="selected" data-range="1D">1D</button><button data-range="1W">1W</button><button data-range="1M">1M</button><button data-range="6M">6M</button></div></div>
+        <div class="pricearea"><div id="price" class="price">—</div><div id="change" class="change">—</div></div>
+        <div class="chartwrap" id="chartwrap"><svg id="chart" role="img" aria-label="US30 price chart" viewBox="0 0 760 250" preserveAspectRatio="none"></svg><div id="tooltip" class="tooltip" hidden></div></div>
+        <div class="chartfoot"><span><i class="dot"></i> <span id="feedlabel">Connecting</span></span><span id="updated">—</span></div>
+      </article>
+      <article class="panel biaspanel">
+        <div class="biashead"><div><div class="eyebrow muted">DIRECTIONAL OUTLOOK</div><h2>US open bias</h2></div><span class="badge">◈ MODEL</span></div>
+        <div class="gaugebox"><svg id="gauge" viewBox="0 0 240 134" aria-label="Directional bias gauge"><path d="M25 112 A95 95 0 0 1 215 112" fill="none" stroke="#26313e" stroke-width="14" stroke-linecap="round"/><path d="M25 112 A95 95 0 0 1 55 43" fill="none" stroke="#f17879" stroke-width="14" stroke-linecap="round"/><path d="M65 35 A95 95 0 0 1 175 35" fill="none" stroke="#e9b965" stroke-width="14" stroke-linecap="round"/><path d="M185 43 A95 95 0 0 1 215 112" fill="none" stroke="#4cdbab" stroke-width="14" stroke-linecap="round"/><g id="needle"><path d="M115 112 L120 32 L125 112Z" fill="#e9f1f6"/><circle cx="120" cy="112" r="8" fill="#dbe6ed" stroke="#17212c" stroke-width="3"/></g></svg></div>
+        <div class="gaugekeys"><span>BEARISH</span><span>NEUTRAL</span><span>BULLISH</span></div>
+        <div class="biasresult"><strong id="bias">Neutral</strong><span id="score">Score 50 / 100</span></div>
+        <p id="biasdesc" class="biasdesc">Waiting for market inputs.</p>
+        <button id="method" class="method">How is the score calculated? ↗</button>
+        <div class="nextopen"><span class="openicon">◷</span><div><small>Next US cash open</small><strong id="nextopen">—</strong></div><span id="countdown"></span></div>
+      </article>
+    </div>
+  </section>
+  <section id="drivers" class="lower"><div class="sectionheading"><div><div class="eyebrow muted">CROSS MARKET SIGNALS</div><h2>Market drivers</h2></div><span class="subtle">Key inputs to the outlook</span></div><div class="drivergrid" id="drivergrid"></div></section>
+  <section id="session" class="lower sessionpanel"><div class="sectionheading"><div><div class="eyebrow muted">SESSION PLANNER</div><h2>US cash session</h2></div></div><div class="sessiongrid"><div><small>New York open</small><strong>09:30 ET</strong></div><div><small>Your local open</small><strong id="localopen">—</strong></div><div><small>New York close</small><strong>16:00 ET</strong></div></div><p>Cash hours follow the NYSE calendar. Local times shift with daylight saving changes. Check scheduled releases before trading.</p><div class="links"><a href="https://www.nyse.com/trade/hours-calendars" target="_blank" rel="noreferrer">NYSE holidays ↗</a><a href="https://www.bls.gov/schedule/" target="_blank" rel="noreferrer">US economic releases ↗</a><a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noreferrer">FOMC calendar ↗</a></div></section>
+  <footer>US30 Terminal <span>·</span> Indicative analysis only. Market data may be delayed. No guaranteed direction.</footer>
+</main>
+<dialog id="settingsdialog"><form method="dialog"><div class="dialoghead"><h2>Display settings</h2><button class="iconbtn" aria-label="Close">×</button></div><label for="timezone">Local time zone</label><select id="timezone"><option value="auto">Device time zone</option><option value="Europe/Berlin">Central Europe</option><option value="Europe/Athens">Eastern Europe</option><option value="Europe/London">London</option><option value="America/New_York">New York</option><option value="Africa/Johannesburg">Johannesburg</option><option value="Asia/Dubai">Dubai</option></select><p>US cash open is 09:30 New York time. Your local equivalent is calculated for each date.</p><button class="save">Done</button></form></dialog>
+<dialog id="methoddialog"><form method="dialog"><div class="dialoghead"><h2>Bias methodology</h2><button class="iconbtn" aria-label="Close">×</button></div><p>The score combines daily percentage moves in S&amp;P, Nasdaq and Dow futures, VIX, the dollar and the US 10 year yield. Futures contribute positively; rising VIX, dollar and yields contribute negatively. Each input is capped and equally weighted after scaling.</p><p>Scores of 60 or above are bullish; 40 or below are bearish. Other scores are neutral. At least three inputs are required. Oil and gold are context only.</p><p>This is a current heuristic, not a forecast probability. Relationships can change, especially around economic releases. Check timestamps and the US session calendar.</p><button class="save">Close</button></form></dialog>
+<script src="/app.js"></script>
+</body></html>

@@ -1,0 +1,186 @@
+const $ = id => document.getElementById(id);
+const specs = [
+  ['ES=F','S&P 500 futures','ES','Equity risk appetite',1],
+  ['NQ=F','Nasdaq futures','NQ','Growth sector momentum',1],
+  ['YM=F','Dow futures','YM','Closest futures proxy',1],
+  ['^VIX','Volatility index','VIX','Fear and risk pressure',-1],
+  ['DX-Y.NYB','US Dollar index','DXY','Dollar strength',-1],
+  ['^TNX','US 10Y yield','10Y','Interest rate pressure',-1],
+  ['CL=F','Crude oil','CL','Energy sector context',0],
+  ['GC=F','Gold futures','GC','Defensive asset context',0],
+  ['DIA','Dow ETF','DIA','Cash index proxy',0],
+  ['XLF','Financials ETF','XLF','Banking sector context',0],
+  ['XLI','Industrials ETF','XLI','Industrial sector context',0],
+  ['XLK','Technology ETF','XLK','Technology sector context',0]
+];
+const fmt = (n,d=2) => Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const signed = n => (n >= 0 ? '+' : '−') + fmt(Math.abs(n)) + '%';
+let range = '1D', current = [], demo = true, requestId = 0, plotted = [], zone = localStorage.getItem('us30-zone') || 'auto';
+$('timezone').value = zone;
+function sample() {
+  const now = Date.now(), bases = [43872.64,6082.25,21864.5,43895,17.42,104.38,4.32,71.26,2684.3,438.72,48.25,137.42,231.18];
+  const moves = [.72,.61,.88,.75,-3.24,-.26,-.92,1.14,.48,.71,.52,.86,.94];
+  const syms = ['^DJI',...specs.map(s=>s[0])];
+  const duration = {'1D':23400000,'1W':432000000,'1M':2592000000,'6M':15552000000}[range];
+  return syms.map((symbol,j) => {
+    const price=bases[j], previous=price/(1+moves[j]/100), points=[];
+    for(let i=0;i<84;i++){
+      const t=i/83, noise=(Math.sin(i*1.73+j)*.13+Math.sin(i*.47+j)*.21+Math.sin(i*.18+j)*.27)*Math.sin(Math.PI*t);
+      points.push([now-duration+duration*t,previous+(price-previous)*(t+noise)]);
+    }
+    return {symbol,price,previous,time:now,points};
+  });
+}
+function pct(q){return (q.price/q.previous-1)*100}
+function drawChart(q) {
+  const pts=q.points, W=760,H=250,L=4,R=70,T=14,B=28, pw=W-L-R,ph=H-T-B;
+  let lo=Math.min(...pts.map(p=>p[1])),hi=Math.max(...pts.map(p=>p[1]));
+  const pad=(hi-lo)*.15 || 1;lo-=pad;hi+=pad;
+  const xy=pts.map((p,i)=>[L+i/(pts.length-1||1)*pw,T+(hi-p[1])/(hi-lo)*ph]);
+  plotted=pts;
+  const line=xy.map((p,i)=>(i?'L':'M')+p[0].toFixed(2)+' '+p[1].toFixed(2)).join(' ');
+  let svg='<defs><linearGradient id="fill" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#4cdbab" stop-opacity=".29"/><stop offset="1" stop-color="#4cdbab" stop-opacity=".015"/></linearGradient></defs>';
+  for(let i=0;i<5;i++){
+    const y=T+i*ph/4, value=hi-i*(hi-lo)/4;
+    svg+='<line x1="0" x2="'+pw+'" y1="'+y+'" y2="'+y+'" stroke="#263240" stroke-dasharray="3 5"/><text x="'+(pw+9)+'" y="'+(y+4)+'" fill="#8291a4" font-size="11">'+fmt(value,0)+'</text>';
+  }
+  for(let i=0;i<6;i++){
+    const x=L+i*pw/5, p=pts[Math.round(i*(pts.length-1)/5)];
+    const label=new Intl.DateTimeFormat('en-US',range==='1D'?{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:zone==='auto'?undefined:zone}:{month:'short',day:'numeric',timeZone:zone==='auto'?undefined:zone}).format(p[0]);
+    svg+='<line x1="'+x+'" x2="'+x+'" y1="'+T+'" y2="'+(T+ph)+'" stroke="#263240" stroke-dasharray="3 5"/><text x="'+x+'" y="246" text-anchor="'+(i===0?'start':i===5?'end':'middle')+'" fill="#8291a4" font-size="11">'+label+'</text>';
+  }
+  svg+='<path d="'+line+' L'+xy.at(-1)[0]+' '+(T+ph)+' L'+L+' '+(T+ph)+'Z" fill="url(#fill)"/><path d="'+line+'" stroke="#4cdbab" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" fill="none"/>';
+  const last=xy.at(-1);
+  svg+='<circle cx="'+last[0]+'" cy="'+last[1]+'" r="6" fill="#4cdbab" opacity=".2"/><circle cx="'+last[0]+'" cy="'+last[1]+'" r="3.5" fill="#4cdbab"/>';
+  $('chart').innerHTML=svg;
+}
+function spark(q,positive){
+  const vals=q.points.map(p=>p[1]), low=Math.min(...vals), high=Math.max(...vals);
+  const points=vals.map((v,i)=>[i/(vals.length-1||1)*180,28-(v-low)/(high-low||1)*24]);
+  const d=points.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  return '<svg class="spark" viewBox="0 0 180 32" preserveAspectRatio="none" aria-hidden="true"><path d="'+d+'" fill="none" stroke="'+(positive?'#4cdbab':'#f17879')+'" stroke-width="1.7" stroke-linejoin="round"/></svg>';
+}
+function render(){
+  const q=current.find(x=>x.symbol==='^DJI'); if(!q)return;
+  const change=(q.price/q.points[0][1]-1)*100;
+  $('price').textContent=fmt(q.price);
+  $('change').textContent=signed(change)+' · '+range;
+  $('change').classList.toggle('negative',change<0);
+  drawChart(q);
+  $('status').className='status'+(demo?' demo':'');
+  $('status').innerHTML='<i></i> '+(demo?'Demo data':'Delayed feed');
+  $('feedlabel').textContent=demo?'Illustrative prices':'Yahoo Finance · cash index';
+  $('updated').textContent=demo?'Sample session':'As of '+localTime(q.time);
+  $('drivergrid').innerHTML=specs.map(([s,name,short,role])=>{
+    const v=current.find(x=>x.symbol===s);
+    if(!v||v.unavailable)return '<article class="driver"><div class="drivername">'+name+'</div><div class="drivervalue">—</div><div class="driverrole">Feed unavailable</div></article>';
+    const c=pct(v);
+    return '<article class="driver"><div class="driverhead"><span class="drivericon">'+short+'</span><div><div class="drivername">'+name+'</div><div class="driversymbol">'+s+'</div></div></div><div class="drivervalue">'+fmt(v.price)+'</div><div class="driverchange '+(c<0?'negative':'')+'">'+signed(c)+'</div>'+spark(v,c>=0)+'<div class="driverrole">'+role+'</div></article>';
+  }).join('');
+  let sum=0, weight=0;
+  specs.forEach(([s,,,role,dir])=>{
+    const v=current.find(x=>x.symbol===s);
+    if(!dir||!v||v.unavailable)return;
+    // Limit each input to prevent one volatile series dominating the score.
+    const scale={'^VIX':4,'DX-Y.NYB':.6,'^TNX':2}[s] || 1;
+    sum+=Math.max(-1,Math.min(1,pct(v)/scale))*dir; weight++;
+  });
+  const score=weight?Math.round(50+45*sum/weight):50;
+  const label=score>=60?'Bullish':score<=40?'Bearish':'Neutral';
+  const color=label==='Bullish'?'#4cdbab':label==='Bearish'?'#f17879':'#e9b965';
+  $('bias').textContent=weight<3?'Unavailable':label;
+  $('bias').style.color=color;
+  $('score').textContent=weight<3?'Insufficient inputs':'Score '+score+' / 100';
+  $('needle').style.transform='rotate('+((score-50)*1.65)+'deg)';
+  $('biasdesc').textContent=weight<3?'More cross market inputs are needed.':(demo?'Illustrative model: ':'Indicative model: ')+(label==='Bullish'?'risk signals lean upward.':label==='Bearish'?'risk signals lean downward.':'cross market signals are mixed.')+' Based on '+weight+' inputs.';
+}
+async function load(){
+  const id=++requestId;
+  try{
+    const res=await fetch('/api/market?range='+range);
+    if(!res.ok)throw Error();
+    const data=await res.json();
+    if(id!==requestId)return;
+    if(!data.quotes.find(x=>x.symbol==='^DJI'&&!x.unavailable))throw Error();
+    current=data.quotes;demo=false;
+  }catch{
+    if(id!==requestId)return;
+    current=sample();demo=true;
+  }
+  render();
+}
+function localTime(ms){
+  return new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:zone==='auto'?undefined:zone}).format(ms);
+}
+function nyParts(ms){
+  return Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(ms).filter(x=>x.type!=='literal').map(x=>[x.type,Number(x.value)]));
+}
+function dateKey(d){return d.toISOString().slice(0,10)}
+function observed(y,m,d){
+  const x=new Date(Date.UTC(y,m-1,d));
+  if(x.getUTCDay()===6)x.setUTCDate(x.getUTCDate()-1);
+  if(x.getUTCDay()===0)x.setUTCDate(x.getUTCDate()+1);
+  return dateKey(x);
+}
+function nth(y,m,weekday,n){
+  const d=new Date(Date.UTC(y,m-1,1));
+  d.setUTCDate(1+(weekday-d.getUTCDay()+7)%7+7*(n-1));return dateKey(d);
+}
+function holidays(y){
+  const may=new Date(Date.UTC(y,4,31));may.setUTCDate(31-(may.getUTCDay()+6)%7);
+  const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451);
+  const em=Math.floor((h+l-7*m+114)/31),ed=(h+l-7*m+114)%31+1;
+  const good=new Date(Date.UTC(y,em-1,ed-2));
+  return new Set([observed(y,1,1),observed(y+1,1,1),nth(y,1,1,3),nth(y,2,1,3),dateKey(good),dateKey(may),observed(y,6,19),observed(y,7,4),nth(y,9,1,1),nth(y,11,4,4),observed(y,12,25)]);
+}
+function openAt(y,m,d){
+  const target=Date.UTC(y,m-1,d,9,30);
+  let guess=target+5*3600000;
+  for(let j=0;j<2;j++){
+    const p=nyParts(guess), represented=Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute);
+    guess+=target-represented;
+  }
+  return guess;
+}
+function nextOpen(now){
+  const p=nyParts(now), base=Date.UTC(p.year,p.month-1,p.day);
+  for(let i=0;i<15;i++){
+    const d=new Date(base+i*86400000), y=d.getUTCFullYear(), m=d.getUTCMonth()+1, day=d.getUTCDate();
+    if([0,6].includes(d.getUTCDay())||holidays(y).has(dateKey(d)))continue;
+    const open=openAt(y,m,day);if(open>now)return open;
+  }
+  return now;
+}
+function tick(){
+  const now=Date.now(), next=nextOpen(now), mins=Math.max(0,Math.floor((next-now)/60000));
+  $('clock').textContent=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:zone==='auto'?undefined:zone}).format(now);
+  const day=new Intl.DateTimeFormat('en-US',{weekday:'short',timeZone:zone==='auto'?undefined:zone}).format(next);
+  $('nextopen').textContent=day+' · '+localTime(next);
+  $('localopen').textContent=localTime(next);
+  $('countdown').textContent=Math.floor(mins/60)+'h '+mins%60+'m';
+}
+$('ranges').addEventListener('click',e=>{
+  const b=e.target.closest('[data-range]');if(!b)return;
+  range=b.dataset.range;
+  document.querySelectorAll('[data-range]').forEach(x=>x.classList.toggle('selected',x===b));
+  if(demo){current=sample();render()}load();
+});
+document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x===b));
+  $(b.dataset.target).scrollIntoView({behavior:'smooth'});
+}));
+$('settings').onclick=()=>$('settingsdialog').showModal();
+$('method').onclick=()=>$('methoddialog').showModal();
+$('timezone').onchange=()=>{
+  zone=$('timezone').value;localStorage.setItem('us30-zone',zone);tick();render();
+};
+$('chartwrap').addEventListener('pointermove',e=>{
+  if(!plotted.length)return;
+  const rect=$('chart').getBoundingClientRect(), fraction=Math.max(0,Math.min(1,((e.clientX-rect.left)/rect.width*760-4)/686));
+  const p=plotted[Math.round(fraction*(plotted.length-1))], tip=$('tooltip');
+  tip.textContent=localTime(p[0])+' · '+fmt(p[1]);tip.hidden=false;
+  tip.style.left=Math.max(0,Math.min(rect.width-125,e.clientX-rect.left-55))+'px';tip.style.top='4px';
+});
+$('chartwrap').addEventListener('pointerleave',()=>$('tooltip').hidden=true);
+current=sample();render();tick();load();
+setInterval(tick,1000);setInterval(load,60000);
