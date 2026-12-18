@@ -1,0 +1,474 @@
+{
+  "fetchedAt": 1797613258995,
+  "source": "US agency schedules · impact estimated",
+  "events": [
+    {
+      "title": "Work Experience of the Population (Annual)",
+      "country": "USD",
+      "date": "2026-12-18T15:00:00.000Z",
+      "impact": "Medium",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "State Employment and Unemployment (Monthly)",
+      "country": "USD",
+      "date": "2026-12-18T15:00:00.000Z",
+      "impact": "Medium",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "GDP (Third Estimate), Industries, Corporate Profits, State GDP, and State Personal Income, 3rd Quarter 2026",
+      "country": "USD",
+      "date": "2026-12-23T13:30:00.000Z",
+      "impact": "High",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "Personal Income and Outlays, November 2026",
+      "country": "USD",
+      "date": "2026-12-23T13:30:00.000Z",
+      "impact": "High",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "Metropolitan Area Employment and Unemployment (Monthly)",
+      "country": "USD",
+      "date": "2026-12-30T15:00:00.000Z",
+      "impact": "Medium",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "U.S. International Trade in Goods and Services, November 2026",
+      "country": "USD",
+      "date": "2027-01-07T13:30:00.000Z",
+      "impact": "Medium",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "GDP (Advance Estimate), 4th Quarter and Year 2026",
+      "country": "USD",
+      "date": "2027-01-28T13:30:00.000Z",
+      "impact": "High",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "Personal Income and Outlays, December 2026",
+      "country": "USD",
+      "date": "2027-01-28T13:30:00.000Z",
+      "impact": "High",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "U.S. International Trade in Goods and Services, December and Annual 2026",
+      "country": "USD",
+      "date": "2027-02-04T13:30:00.000Z",
+      "impact": "Medium",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "GDP (Second Estimate), 4th Quarter and Year 2026",
+      "country": "USD",
+      "date": "2027-02-25T13:30:00.000Z",
+      "impact": "High",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "Personal Income and Outlays, January 2027",
+      "country": "USD",
+      "date": "2027-02-25T13:30:00.000Z",
+      "impact": "High",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "U.S. International Trade in Goods and Services, January 2027",
+      "country": "USD",
+      "date": "2027-03-09T13:30:00.000Z",
+      "impact": "Medium",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "U.S. International Transactions and Investment Position, 4th Quarter and Year 2026",
+      "country": "USD",
+      "date": "2027-03-24T12:30:00.000Z",
+      "impact": "Medium",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "GDP (Third Estimate), Industries, Corporate Profits, State GDP, and State Personal Income, 4th Quarter and Year 2026",
+      "country": "USD",
+      "date": "2027-03-31T12:30:00.000Z",
+      "impact": "High",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "Personal Income and Outlays, February 2027",
+      "country": "USD",
+      "date": "2027-03-31T12:30:00.000Z",
+      "impact": "High",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "U.S. International Trade in Goods and Services, February 2027",
+      "country": "USD",
+      "date": "2027-04-06T12:30:00.000Z",
+      "impact": "Medium",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "GDP (Advance Estimate), 1st Quarter 2027",
+      "country": "USD",
+      "date": "2027-04-29T12:30:00.000Z",
+      "impact": "High",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "Personal Income and Outlays, March 2027",
+      "country": "USD",
+      "date": "2027-04-29T12:30:00.000Z",
+      "impact": "High",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "Activities of U.S. Affiliates of Foreign Multinational Enterprises, 2025",
+      "country": "USD",
+      "date": "2027-04-30T12:30:00.000Z",
+      "impact": "Medium",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "U.S. International Trade in Goods and Services, March 2027",
+      "country": "USD",
+      "date": "2027-05-05T12:30:00.000Z",
+      "impact": "Medium",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "GDP (Second Estimate) and Corporate Profits, 1st Quarter 2027",
+      "country": "USD",
+      "date": "2027-05-27T12:30:00.000Z",
+      "impact": "High",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "Personal Income and Outlays, April 2027",
+      "country": "USD",
+      "date": "2027-05-27T12:30:00.000Z",
+      "impact": "High",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "U.S. International Trade in Goods and Services, April 2027 and Annual Update",
+      "country": "USD",
+      "date": "2027-06-09T12:30:00.000Z",
+      "impact": "Medium",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "New Foreign Direct Investment in the United States, 2026",
+      "country": "USD",
+      "date": "2027-06-10T12:30:00.000Z",
+      "impact": "Medium",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "U.S. International Transactions and Investment Position, 1st Quarter 2027 and Annual Update",
+      "country": "USD",
+      "date": "2027-06-24T12:30:00.000Z",
+      "impact": "Medium",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "GDP (Third Estimate), Industries, Corporate Profits, State GDP, and State Personal Income, 1st Quarter 2027",
+      "country": "USD",
+      "date": "2027-06-25T12:30:00.000Z",
+      "impact": "High",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "Personal Income and Outlays, May 2027",
+      "country": "USD",
+      "date": "2027-06-25T12:30:00.000Z",
+      "impact": "High",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "U.S. International Trade in Goods and Services, May 2027",
+      "country": "USD",
+      "date": "2027-07-07T12:30:00.000Z",
+      "impact": "Medium",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "U.S. Trade in Services, Expanded Detail, 2026;  Services Supplied Through Affiliates, 2025",
+      "country": "USD",
+      "date": "2027-07-07T14:00:00.000Z",
+      "impact": "Medium",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "Direct Investment by Country and Industry, 2026",
+      "country": "USD",
+      "date": "2027-07-20T12:30:00.000Z",
+      "impact": "Medium",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "GDP (Advance Estimate), 2nd Quarter 2027",
+      "country": "USD",
+      "date": "2027-07-29T12:30:00.000Z",
+      "impact": "High",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "Personal Income and Outlays, June 2027",
+      "country": "USD",
+      "date": "2027-07-29T12:30:00.000Z",
+      "impact": "High",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "U.S. International Trade in Goods and Services, June 2027",
+      "country": "USD",
+      "date": "2027-08-05T12:30:00.000Z",
+      "impact": "Medium",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "Activities of U.S. Multinational Enterprises, 2025",
+      "country": "USD",
+      "date": "2027-08-20T12:30:00.000Z",
+      "impact": "Medium",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "GDP (Second Estimate) and Corporate Profits, 2nd Quarter 2027",
+      "country": "USD",
+      "date": "2027-08-25T12:30:00.000Z",
+      "impact": "High",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "Personal Income and Outlays, July 2027",
+      "country": "USD",
+      "date": "2027-08-25T12:30:00.000Z",
+      "impact": "High",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "U.S. International Trade in Goods and Services, July 2027",
+      "country": "USD",
+      "date": "2027-09-08T12:30:00.000Z",
+      "impact": "Medium",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "U.S. International Transactions and Investment Position, 2nd Quarter 2027",
+      "country": "USD",
+      "date": "2027-09-22T12:30:00.000Z",
+      "impact": "Medium",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "GDP (Third Estimate), Industries, Corporate Profits, State GDP, and State Personal Income, 2nd Quarter 2027; State Consumer Spending, 2026",
+      "country": "USD",
+      "date": "2027-09-30T12:30:00.000Z",
+      "impact": "High",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "Personal Income and Outlays, August 2027",
+      "country": "USD",
+      "date": "2027-09-30T12:30:00.000Z",
+      "impact": "High",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "U.S. International Trade in Goods and Services, August 2027",
+      "country": "USD",
+      "date": "2027-10-06T12:30:00.000Z",
+      "impact": "Medium",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "GDP (Advance Estimate), 3rd Quarter 2027",
+      "country": "USD",
+      "date": "2027-10-28T12:30:00.000Z",
+      "impact": "High",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "Personal Income and Outlays, September 2027",
+      "country": "USD",
+      "date": "2027-10-28T12:30:00.000Z",
+      "impact": "High",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "U.S. International Trade in Goods and Services, September 2027",
+      "country": "USD",
+      "date": "2027-11-04T12:30:00.000Z",
+      "impact": "Medium",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "GDP (Second Estimate) and Corporate Profits, 3rd Quarter 2027",
+      "country": "USD",
+      "date": "2027-11-24T13:30:00.000Z",
+      "impact": "High",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "Personal Income and Outlays, October 2027",
+      "country": "USD",
+      "date": "2027-11-24T13:30:00.000Z",
+      "impact": "High",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "GDP by County and Personal Income by County, 2026",
+      "country": "USD",
+      "date": "2027-12-01T13:30:00.000Z",
+      "impact": "Medium",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "U.S. International Trade in Goods and Services, October 2027",
+      "country": "USD",
+      "date": "2027-12-07T13:30:00.000Z",
+      "impact": "Medium",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "Real Consumer Spending by State and Real Personal Income by State, 2026",
+      "country": "USD",
+      "date": "2027-12-15T13:30:00.000Z",
+      "impact": "Medium",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "U.S. International Transactions and Investment Position, 3rd Quarter 2027",
+      "country": "USD",
+      "date": "2027-12-17T13:30:00.000Z",
+      "impact": "Medium",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "GDP (Third Estimate), Industries, Corporate Profits, State GDP, and State Personal Income, 3rd Quarter 2027",
+      "country": "USD",
+      "date": "2027-12-22T13:30:00.000Z",
+      "impact": "High",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    },
+    {
+      "title": "Personal Income and Outlays, November 2027",
+      "country": "USD",
+      "date": "2027-12-22T13:30:00.000Z",
+      "impact": "High",
+      "forecast": "",
+      "previous": "",
+      "actual": ""
+    }
+  ]
+}

@@ -68,6 +68,13 @@ async function blsCalendar() {
   if(!events.length)throw Error('No upcoming BLS releases');
   return {fetchedAt:Date.now(),source:'BLS official schedule · impact estimated',events};
 }
+function savedCalendar() {
+  const data=JSON.parse(fs.readFileSync(path.join(__dirname,'calendar-snapshot.json'),'utf8'));
+  const now=Date.now();
+  const events=data.events.filter(e=>Date.parse(e.date)>=now-86400000&&Date.parse(e.date)<=now+8*86400000);
+  if(!events.length)throw Error('No recent saved releases');
+  return {...data,source:'Saved US agency schedules · impact estimated',events,snapshot:true};
+}
 async function economicCalendar() {
   if(calendarCache && Date.now()-calendarCache.at<600000)return calendarCache.promise;
   const promise=(async()=>{
@@ -81,7 +88,17 @@ async function economicCalendar() {
       impact:String(e.impact||''),forecast:String(e.forecast||'').slice(0,40),
       previous:String(e.previous||'').slice(0,40),actual:String(e.actual||'').slice(0,40)
     }))};
-    } catch { return blsCalendar(); }
+    } catch {
+      try {
+        const live=await blsCalendar();
+        try {
+          const saved=savedCalendar();
+          const keys=new Set(live.events.map(e=>e.date+'|'+e.title));
+          const extra=saved.events.filter(e=>!keys.has(e.date+'|'+e.title));
+          return {...saved,events:[...live.events,...extra].sort((a,b)=>Date.parse(a.date)-Date.parse(b.date))};
+        } catch { return live; }
+      } catch { return savedCalendar(); }
+    }
   })();
   calendarCache={at:Date.now(),promise};
   try{return await promise;}catch(error){calendarCache=null;throw error;}
