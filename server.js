@@ -44,7 +44,7 @@ let calendarCache;
 async function economicCalendar() {
   if(calendarCache && Date.now()-calendarCache.at<600000)return calendarCache.promise;
   const promise=(async()=>{
-    const response=await fetch('https://nfs.faireconomy.media/ff_calendar_thisweek.json',{signal:AbortSignal.timeout(12000)});
+    const response=await fetch('https://nfs.faireconomy.media/ff_calendar_thisweek.json',{headers:{'User-Agent':'Mozilla/5.0','Accept':'application/json'},signal:AbortSignal.timeout(12000)});
     if(!response.ok)throw Error('Calendar feed unavailable');
     const data=await response.json();
     if(!Array.isArray(data))throw Error('Invalid calendar');
