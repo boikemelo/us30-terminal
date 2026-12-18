@@ -2,7 +2,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const symbols = ['^DJI','ES=F','NQ=F','YM=F','^VIX','DX-Y.NYB','^TNX','CL=F','GC=F','DIA','XLF','XLI','XLK'];
-const ranges = { '1D':['5m','1d'], '1W':['15m','5d'], '1M':['1h','1mo'], '6M':['1d','6mo'] };
+const ranges = { '1m':['1m','1d'], '5m':['5m','1d'], '15m':['15m','5d'], '1h':['1h','1mo'], '1D':['5m','1d'], '1W':['15m','5d'], '1M':['1h','1mo'], '6M':['1d','6mo'] };
 const cache = new Map();
 async function quote(symbol, range) {
   const [interval, period] = ranges[range];

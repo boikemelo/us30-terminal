@@ -18,10 +18,10 @@ const signed = n => (n >= 0 ? '+' : '−') + fmt(Math.abs(n)) + '%';
 let range = '1D', current = [], demo = true, requestId = 0, plotted = [], zone = localStorage.getItem('us30-zone') || 'auto';
 $('timezone').value = zone;
 function sample() {
+  const duration = {'1m':23400000,'5m':23400000,'15m':432000000,'1h':2592000000,'1D':23400000,'1W':432000000,'1M':2592000000,'6M':15552000000}[range];
   const now = Date.now(), bases = [43872.64,6082.25,21864.5,43895,17.42,104.38,4.32,71.26,2684.3,438.72,48.25,137.42,231.18];
   const moves = [.72,.61,.88,.75,-3.24,-.26,-.92,1.14,.48,.71,.52,.86,.94];
   const syms = ['^DJI',...specs.map(s=>s[0])];
-  const duration = {'1D':23400000,'1W':432000000,'1M':2592000000,'6M':15552000000}[range];
   return syms.map((symbol,j) => {
     const price=bases[j], previous=price/(1+moves[j]/100), points=[];
     for(let i=0;i<84;i++){
@@ -46,7 +46,7 @@ function drawChart(q) {
   }
   for(let i=0;i<6;i++){
     const x=L+i*pw/5, p=pts[Math.round(i*(pts.length-1)/5)];
-    const label=new Intl.DateTimeFormat('en-US',range==='1D'?{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:zone==='auto'?undefined:zone}:{month:'short',day:'numeric',timeZone:zone==='auto'?undefined:zone}).format(p[0]);
+    const label=new Intl.DateTimeFormat('en-US',['1m','5m','1D'].includes(range)?{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:zone==='auto'?undefined:zone}:{month:'short',day:'numeric',timeZone:zone==='auto'?undefined:zone}).format(p[0]);
     svg+='<line x1="'+x+'" x2="'+x+'" y1="'+T+'" y2="'+(T+ph)+'" stroke="#263240" stroke-dasharray="3 5"/><text x="'+x+'" y="246" text-anchor="'+(i===0?'start':i===5?'end':'middle')+'" fill="#8291a4" font-size="11">'+label+'</text>';
   }
   svg+='<path d="'+line+' L'+xy.at(-1)[0]+' '+(T+ph)+' L'+L+' '+(T+ph)+'Z" fill="url(#fill)"/><path d="'+line+'" stroke="#4cdbab" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" fill="none"/>';
