@@ -51,7 +51,7 @@ async function fredSeries(id) {
 }
 async function goldPositioning() {
   const url = new URL('https://publicreporting.cftc.gov/resource/72hh-3qpy.json');
-  url.searchParams.set('cftc_commodity_code','088691');
+  url.searchParams.set('$where',"contract_market_name='GOLD'");
   url.searchParams.set('$order','report_date_as_yyyy_mm_dd DESC');
   url.searchParams.set('$limit','2');
   const response = await fetch(url,{signal:AbortSignal.timeout(12000)});

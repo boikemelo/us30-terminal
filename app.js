@@ -85,7 +85,7 @@ function renderResearch(){
     $('crosscards').textContent='Loading related markets…';
   }
   const p=research?.positioning;
-  const position=p ? researchCard('Managed money net',fmt(p.net,0),(p.change>=0?'+':'−')+fmt(Math.abs(p.change),0)+' contracts weekly · '+p.date)
+  const position=p ? researchCard('Managed money net',fmt(p.net,0),(p.change>=0?'+':'−')+fmt(Math.abs(p.change),0)+' contracts since prior report · '+p.date)
     +researchCard('Gold open interest',fmt(p.interest,0),'CFTC futures only · '+p.date)
     :researchCard('Managed money net','—',research?'CFTC unavailable':'Loading CFTC data');
   const q=current.find(x=>x.symbol==='GC=F'&&!x.unavailable);
