@@ -41,18 +41,47 @@ async function market(range, instrument) {
 }
 let researchCache;
 let calendarCache;
+function easternCalendarDate(raw) {
+  const m=/^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)/.exec(raw||'');
+  if(!m)return null;
+  const wall=Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+m[6]);
+  let instant=wall;
+  const fmt=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+  for(let i=0;i<3;i++){
+    const p=Object.fromEntries(fmt.formatToParts(instant).map(x=>[x.type,x.value]));
+    instant=wall-(Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute,+p.second)-instant);
+  }
+  return new Date(instant).toISOString();
+}
+async function blsCalendar() {
+  const r=await fetch('https://www.bls.gov/schedule/news_release/bls.ics',{headers:{'User-Agent':'Mozilla/5.0'},signal:AbortSignal.timeout(12000)});
+  if(!r.ok)throw Error('BLS unavailable');
+  const text=(await r.text()).replace(/\r?\n[ \t]/g,'');
+  const events=[];
+  for(const block of text.split('BEGIN:VEVENT').slice(1)){
+    const title=/^SUMMARY:(.+)$/m.exec(block)?.[1]?.trim().replace(/\\,/g,',');
+    const date=easternCalendarDate(/^DTSTART[^:]*:(.+)$/m.exec(block)?.[1]?.trim());
+    if(!title||!date||Date.parse(date)<Date.now()-86400000||Date.parse(date)>Date.now()+8*86400000)continue;
+    const impact=/employment situation|consumer price index|producer price index/i.test(title)?'High':'Medium';
+    events.push({title,country:'USD',date,impact,forecast:'',previous:'',actual:''});
+  }
+  if(!events.length)throw Error('No upcoming BLS releases');
+  return {fetchedAt:Date.now(),source:'BLS official schedule · impact estimated',events};
+}
 async function economicCalendar() {
   if(calendarCache && Date.now()-calendarCache.at<600000)return calendarCache.promise;
   const promise=(async()=>{
+    try {
     const response=await fetch('https://nfs.faireconomy.media/ff_calendar_thisweek.json',{headers:{'User-Agent':'Mozilla/5.0','Accept':'application/json'},signal:AbortSignal.timeout(12000)});
     if(!response.ok)throw Error('Calendar feed unavailable');
     const data=await response.json();
     if(!Array.isArray(data))throw Error('Invalid calendar');
-    return {fetchedAt:Date.now(),events:data.filter(e=>e.title&&Number.isFinite(Date.parse(e.date))).map(e=>({
+    return {fetchedAt:Date.now(),source:'Forex Factory',events:data.filter(e=>e.title&&Number.isFinite(Date.parse(e.date))).map(e=>({
       title:String(e.title).slice(0,180),country:String(e.country||'').slice(0,8),date:e.date,
       impact:String(e.impact||''),forecast:String(e.forecast||'').slice(0,40),
       previous:String(e.previous||'').slice(0,40),actual:String(e.actual||'').slice(0,40)
     }))};
+    } catch { return blsCalendar(); }
   })();
   calendarCache={at:Date.now(),promise};
   try{return await promise;}catch(error){calendarCache=null;throw error;}

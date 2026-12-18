@@ -197,7 +197,7 @@ async function loadCalendar(){
   try{
     const r=await fetch('/api/calendar');if(!r.ok)throw Error();
     calendarData=await r.json();
-    $('calendarfresh').textContent='Feed checked '+localTime(calendarData.fetchedAt);
+    $('calendarfresh').textContent=(calendarData.source||'Calendar')+' · checked '+localTime(calendarData.fetchedAt);
     renderCalendar();
   }catch{
     $('calendarfresh').textContent='Calendar feed unavailable';
