@@ -10,7 +10,7 @@
 <body>
 <header class="topbar">
   <div class="brand"><div class="brandmark"><svg viewBox="0 0 32 32" fill="none"><path d="M5 22l7-8 5 4 10-12" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 6h7v7" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div>US30<span> / </span>Terminal<small>MARKET INTELLIGENCE</small></div></div>
-  <nav aria-label="Main navigation"><button class="nav active" data-target="overview">Overview</button><button class="nav" data-target="drivers">Market drivers</button><button class="nav" data-target="calendar">Economic calendar</button><button class="nav" data-target="session">US session</button></nav>
+  <nav aria-label="Main navigation"><button class="nav active" data-target="overview">Overview</button><button class="nav" data-target="drivers">Market drivers</button><button class="nav" data-target="calendar">Economic calendar</button><button class="nav" data-target="news">High-impact news</button><button class="nav" data-target="session">US session</button></nav>
   <div class="topright"><span class="clockicon">◷</span><span id="clock">--:--:--</span><button id="settings" class="iconbtn" aria-label="Settings" title="Settings">⚙</button></div>
 </header>
 <main>
@@ -30,6 +30,7 @@
         <div class="gaugekeys"><span>BEARISH</span><span>NEUTRAL</span><span>BULLISH</span></div>
         <div class="biasresult"><strong id="bias">Neutral</strong><span id="score">Score 50 / 100</span></div>
         <p id="biasdesc" class="biasdesc">Waiting for market inputs.</p>
+        <button id="newsjump" class="method">News tilt · <span id="overviewnews">Connecting</span> ↗</button>
         <button id="method" class="method">How is the score calculated? ↗</button>
         <div class="nextopen"><span class="openicon">◷</span><div><small>Next US cash open</small><strong id="nextopen">—</strong></div><span id="countdown"></span></div>
       </article>
@@ -46,6 +47,28 @@
       </div>
       <div class="tablewrap"><table class="dowtable calendartable"><thead><tr><th>Local time</th><th>Currency</th><th>Event</th><th>Impact</th><th>Forecast</th><th>Previous</th><th>Actual</th></tr></thead><tbody id="calendarrows"></tbody></table></div>
       <p class="researchnote">Source <a href="https://www.forexfactory.com/calendar" target="_blank" rel="noreferrer">Forex Factory calendar ↗</a>. Times use your selected time zone. Forecasts and actuals appear when supplied by the feed. Check official releases at <a href="https://www.bls.gov/schedule/" target="_blank" rel="noreferrer">BLS</a>, <a href="https://www.bea.gov/news/schedule" target="_blank" rel="noreferrer">BEA</a> and the <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noreferrer">Federal Reserve</a>.</p>
+    </div>
+  </section>
+  <section id="news" class="lower">
+    <div class="sectionheading"><div><div class="eyebrow muted">NEWS AND DIRECTION</div><h2>High-impact news desk</h2></div><span class="subtle" id="newsfresh">Connecting news feeds</span></div>
+    <div class="panel researchpanel">
+      <div class="newscontrols"><p>Policy, inflation, jobs, rates, energy, equities and global risk. Headlines are checked every five minutes.</p><button id="newsrefresh">Refresh news</button></div>
+      <div class="researchgrid newsbias">
+        <div class="researchitem"><strong>US30 news tilt</strong><b id="newsus">Waiting</b><small id="newsusdetail">Reviewing reported signals</small></div>
+        <div class="researchitem"><strong>Gold news tilt</strong><b id="newsgold">Waiting</b><small id="newsgolddetail">Reviewing reported signals</small></div>
+      </div>
+      <p class="researchnote">News tilts use a small set of explicit headline signals from the last 24 hours. Mixed or unclear reports remain neutral. Compare with the market bias above and check prices before acting.</p>
+    </div>
+    <div class="panel researchpanel">
+      <h3>Upcoming high-impact events</h3><p>Possible reactions depend on the result versus expectations.</p>
+      <div id="newsevents" class="newslist"><p>Waiting for calendar data.</p></div>
+    </div>
+    <div class="panel researchpanel">
+      <div class="newscontrols"><h3>Latest relevant headlines</h3>
+        <label>Topic <select id="newstopic"><option value="all">All topics</option><option>Central banks</option><option>Inflation</option><option>Jobs</option><option>Growth</option><option>Rates and dollar</option><option>Global risk</option><option>Energy</option><option>Gold demand</option><option>Equities</option><option>Market risk</option></select></label>
+      </div>
+      <div id="newsitems" class="newslist"><p>Loading headlines.</p></div>
+      <p class="researchnote">Sources include the Federal Reserve, BLS, EIA and Google News searches. Open each headline to read its source. Coverage is incomplete and headlines may arrive late.</p>
     </div>
   </section>
   <section id="goldresearch" class="lower" hidden>

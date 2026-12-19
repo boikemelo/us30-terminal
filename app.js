@@ -163,6 +163,7 @@ async function loadDow(){
   }finally{dowLoading=false;render();}
 }
 function renderCalendar(){
+  renderNewsEvents();
   const body=$('calendarrows');
   body.replaceChildren();
   if(!calendarData)return;
@@ -210,6 +211,78 @@ async function loadCalendar(){
 }
 ['calendarregion','calendarimpact','calendarperiod'].forEach(id=>$(id).onchange=renderCalendar);
 $('calendarrefresh').onclick=loadCalendar;
+let newsData=null,newsLoading=false,newsLimit=20;
+function eventScenario(title){
+  const t=title.toLowerCase();
+  if(/cpi|pce|inflation|price index|income and outlays/.test(t))return ['Hot inflation can lift yields and pressure US30. Cooler inflation can support it.','Gold depends on the response of real yields and the dollar.'];
+  if(/fomc|fed|rate decision|interest rate|powell/.test(t))return ['A hawkish surprise can pressure US30. A dovish surprise can support it.','Rising real yields and a stronger dollar can weigh on gold. The reverse can help.'];
+  if(/payroll|employment|jobless|jobs|labor|labour|wages|claims/.test(t))return ['Strong jobs can support growth or lift yields. Weak jobs can raise recession concerns.','Weak jobs can support gold if yields and the dollar fall.'];
+  if(/gdp|retail|pmi|ism|growth|confidence|spending/.test(t))return ['Growth above expectations can support earnings. Weak growth can pressure equities.','Watch the dollar and real yields after the growth release.'];
+  if(/oil|crude|energy|opec/.test(t))return ['Oil shocks can help energy shares and pressure consumers.','Oil shocks may change inflation expectations and defensive demand.'];
+  return ['Watch equity futures and yields for confirmation.','Watch the dollar and real yields for confirmation.'];
+}
+function newsElement(tag,cls,text){
+  const el=document.createElement(tag);if(cls)el.className=cls;if(text)el.textContent=text;return el;
+}
+function renderNewsEvents(){
+  const box=$('newsevents');box.replaceChildren();
+  if(!calendarData){box.append(newsElement('p','','Calendar data unavailable.'));return;}
+  const events=calendarData.events.filter(e=>e.impact==='High'&&Date.parse(e.date)>=Date.now()&&Date.parse(e.date)<=Date.now()+7*86400000)
+    .sort((a,b)=>Date.parse(a.date)-Date.parse(b.date)).slice(0,8);
+  if(!events.length){box.append(newsElement('p','','No high-impact events are available in the current feed for the next seven days.'));return;}
+  for(const e of events){
+    const row=newsElement('article','newsrow'), scenarios=eventScenario(e.title);
+    row.append(newsElement('small','newsmat',new Date(e.date).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:zone==='auto'?undefined:zone})+' · '+e.country+' · High impact'));
+    row.append(newsElement('strong','',e.title));
+    row.append(newsElement('p','','US30 · '+scenarios[0]),newsElement('p','','Gold · '+scenarios[1]));
+    box.append(row);
+  }
+}
+function renderNews(){
+  if(!newsData)return;
+  const recent=newsData.items.filter(x=>x.published<=Date.now()+300000&&x.published>=Date.now()-86400000&&x.signal);
+  for(const [i,id,detail] of [[0,'newsus','newsusdetail'],[1,'newsgold','newsgolddetail']]){
+    const byCategory=new Map();
+    for(const x of recent){
+      const group=x.signalGroup||x.category;
+      if(x.signal[i]&&!byCategory.has(group))byCategory.set(group,x.signal[i]);
+    }
+    const vals=[...byCategory.values()], score=vals.reduce((a,b)=>a+b,0);
+    const label=!vals.length?'Unclear':score>0?'Bullish':score<0?'Bearish':'Mixed';
+    $(id).textContent=label;$(id).className=score>0?'uptext':score<0?'downtext':'';
+    $(detail).textContent=vals.length?vals.length+' distinct topic signals · headline estimate':'No clear headline signals in the last 24 hours';
+  }
+  $('overviewnews').textContent=$(instrument==='gold'?'newsgold':'newsus').textContent;
+  const box=$('newsitems');box.replaceChildren();
+  const topic=$('newstopic').value,items=newsData.items.filter(x=>topic==='all'||x.category===topic);
+  if(!items.length)box.append(newsElement('p','','No headlines match this topic.'));
+  for(const x of items.slice(0,newsLimit)){
+    const row=newsElement('article','newsrow'),link=newsElement('a','newstitle',x.title);
+    link.href=x.link;link.target='_blank';link.rel='noreferrer';
+    row.append(newsElement('small','newsmat',x.category+' · '+x.source+' · '+new Date(x.published).toLocaleString('en-GB',{timeZone:zone==='auto'?undefined:zone})),link);
+    row.append(newsElement('p','','US30 · '+x.us30),newsElement('p','','Gold · '+x.gold));box.append(row);
+  }
+  if(items.length>newsLimit){
+    const more=newsElement('button','newsmore','Show more headlines');
+    more.onclick=()=>{newsLimit+=20;renderNews();};box.append(more);
+  }
+}
+async function loadNews(){
+  if(newsLoading)return;
+  newsLoading=true;$('newsrefresh').disabled=true;$('newsfresh').textContent='Checking news feeds…';
+  try{
+    const r=await fetch('/api/news');if(!r.ok)throw Error();
+    newsData=await r.json();
+    $('newsfresh').textContent=newsData.available+'/'+newsData.total+' feeds · checked '+localTime(newsData.checkedAt);
+    renderNews();
+  }catch{
+    $('newsfresh').textContent=newsData?'Showing cached news · refresh failed':'News feeds unavailable';
+    if(!newsData)$('newsitems').replaceChildren(newsElement('p','','News feeds are unavailable. Try Refresh news.'));
+  }finally{newsLoading=false;$('newsrefresh').disabled=false;}
+}
+$('newsrefresh').onclick=loadNews;
+$('newsjump').onclick=()=>$('news').scrollIntoView({behavior:'smooth'});
+$('newstopic').onchange=()=>{newsLimit=20;renderNews();};
 function render(){
   const gold = instrument === 'gold';
   const q=current.find(x=>x.symbol===(gold?'GC=F':'^DJI')); if(!q||q.unavailable)return;
@@ -338,7 +411,7 @@ document.querySelector('.marketpicker').addEventListener('click',e=>{
   const b=e.target.closest('[data-market]');if(!b||b.dataset.market===instrument)return;
   instrument=b.dataset.market;
   document.querySelectorAll('[data-market]').forEach(x=>x.classList.toggle('selected',x===b));
-  demo=true;current=sample();render();load();loadResearch();loadDow();
+  demo=true;current=sample();render();renderNews();load();loadResearch();loadDow();
 });
 $('sortdow').onclick=()=>{dowSort=dowSort==='impact'?'weight':dowSort==='weight'?'change':'impact';renderDow()};
 $('showdow').onclick=()=>{dowAll=!dowAll;renderDow()};
@@ -359,7 +432,7 @@ $('method').onclick=()=>{
   $('methoddialog').showModal();
 };
 $('timezone').onchange=()=>{
-  zone=$('timezone').value;localStorage.setItem('us30-zone',zone);tick();render();renderCalendar();
+  zone=$('timezone').value;localStorage.setItem('us30-zone',zone);tick();render();renderCalendar();renderNews();renderNewsEvents();
 };
 $('chartwrap').addEventListener('pointermove',e=>{
   if(!plotted.length)return;
@@ -369,5 +442,5 @@ $('chartwrap').addEventListener('pointermove',e=>{
   tip.style.left=Math.max(0,Math.min(rect.width-125,e.clientX-rect.left-55))+'px';tip.style.top='4px';
 });
 $('chartwrap').addEventListener('pointerleave',()=>$('tooltip').hidden=true);
-current=sample();render();tick();load();loadDow();loadCalendar();
-setInterval(tick,1000);setInterval(load,60000);setInterval(loadResearch,900000);setInterval(loadDow,600000);setInterval(loadCalendar,600000);
+current=sample();render();tick();load();loadDow();loadCalendar();loadNews();
+setInterval(tick,1000);setInterval(load,60000);setInterval(loadResearch,900000);setInterval(loadDow,600000);setInterval(loadCalendar,600000);setInterval(loadNews,300000);

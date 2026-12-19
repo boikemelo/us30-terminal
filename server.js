@@ -192,6 +192,17 @@ async function goldResearch() {
 const files = {'/':'index.html','/index.html':'index.html','/style.css':'style.css','/app.js':'app.js'};
 http.createServer(async (req,res) => {
   const url = new URL(req.url,'http://localhost');
+  if (url.pathname === '/api/news') {
+    try {
+      const data=await require('./news').marketNews();
+      res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});
+      res.end(JSON.stringify(data));
+    } catch {
+      res.writeHead(503,{'Content-Type':'application/json','Cache-Control':'no-store'});
+      res.end(JSON.stringify({error:'News feeds unavailable'}));
+    }
+    return;
+  }
   if (url.pathname === '/robots.txt') {
     res.writeHead(200,{'Content-Type':'text/plain'});
     res.end('User-agent: *\nAllow: /\n'); return;
