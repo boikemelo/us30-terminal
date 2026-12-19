@@ -196,9 +196,20 @@ async function goldResearch() {
   researchCache = {at:Date.now(),promise};
   return promise;
 }
-const files = {'/':'index.html','/index.html':'index.html','/style.css':'style.css','/app.js':'app.js','/macro-ui.js':'macro-ui.js','/bitcoin-ui.js':'bitcoin-ui.js'};
+const files = {'/':'index.html','/index.html':'index.html','/style.css':'style.css','/app.js':'app.js','/macro-ui.js':'macro-ui.js','/bitcoin-ui.js':'bitcoin-ui.js','/signals-ui.js':'signals-ui.js'};
 http.createServer(async (req,res) => {
   const url = new URL(req.url,'http://localhost');
+  if(url.pathname==='/api/signals'){
+    try{
+      const data=await require('./signals').signalBoard(url.searchParams.get('market'));
+      res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});
+      res.end(JSON.stringify(data));
+    }catch{
+      res.writeHead(503,{'Content-Type':'application/json','Cache-Control':'no-store'});
+      res.end(JSON.stringify({error:'Signal feeds unavailable'}));
+    }
+    return;
+  }
   if (url.pathname === '/api/bitcoin' || url.pathname === '/api/bitcoin-events') {
     try {
       const btc=require('./bitcoin');

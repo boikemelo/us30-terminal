@@ -289,7 +289,7 @@ function render(){
   const btc=instrument==='bitcoin';
   $('bitcoinresearch').hidden=!btc;
   $('researchnav').dataset.target=btc?'bitcoinresearch':gold?'goldresearch':'dowresearch';
-  const q=current.find(x=>x.symbol===(btc?'BTC-USD':gold?'GC=F':'^DJI')); if(!q||q.unavailable)return;
+  const q=current.find(x=>x.symbol===(btc?'BTC-USD':gold?'GC=F':'^DJI'));
   $('overviewtitle').textContent=(btc?'Bitcoin':gold?'Gold':'US30')+' market overview';
   $('subtitle').textContent=btc?'Track Bitcoin spot, liquidity, leverage and macro drivers around the clock.':gold?'Track gold futures, the dollar, yields and the US session outlook.':'Track the Dow, its key market drivers, and the US open outlook.';
   $('tickericon').textContent=btc?'₿':gold?'Au':'D';
@@ -297,6 +297,15 @@ function render(){
   $('tickerdesc').textContent=btc?'BTC / USD · spot':gold?'Gold futures · USD / troy oz':'Dow Jones Industrial Average';
   $('chart').setAttribute('aria-label',btc?'Bitcoin price chart':gold?'Gold price chart':'US30 price chart');
   document.querySelector('.biashead h2').textContent=btc?'Bitcoin directional bias':gold?'Gold US session bias':'US open bias';
+  if(!q||q.unavailable){
+    $('price').textContent='—';$('change').textContent='—';$('chart').replaceChildren();plotted=[];
+    $('status').className='status demo';$('status').innerHTML='<i></i> Waiting for feed';
+    $('feedlabel').textContent='Market data unavailable';$('updated').textContent='—';
+    $('bias').textContent='Unavailable';$('score').textContent='Waiting for data';
+    $('biasdesc').textContent='A current market feed is required.';
+    $('needle').style.transform='rotate(0deg)';$('drivergrid').replaceChildren();
+    renderResearch();renderDow();return;
+  }
   const change=(q.price/q.points[0][1]-1)*100;
   $('price').textContent=fmt(q.price);
   $('change').textContent=signed(change)+' · '+range;
@@ -373,7 +382,7 @@ async function load(){
     current=data.quotes;goldDaily=data.goldDaily;demo=false;
   }catch{
     if(id!==requestId)return;
-    current=sample();demo=true;
+    current=[];demo=false;
   }
   render();
 }
@@ -437,7 +446,7 @@ document.querySelector('.marketpicker').addEventListener('click',e=>{
   const b=e.target.closest('[data-market]');if(!b||b.dataset.market===instrument)return;
   instrument=b.dataset.market;
   document.querySelectorAll('[data-market]').forEach(x=>x.classList.toggle('selected',x===b));
-  demo=true;current=sample();render();renderNews();load();loadResearch();loadDow();
+  demo=false;current=[];render();renderNews();load();loadResearch();loadDow();
 });
 $('sortdow').onclick=()=>{dowSort=dowSort==='impact'?'weight':dowSort==='weight'?'change':'impact';renderDow()};
 $('showdow').onclick=()=>{dowAll=!dowAll;renderDow()};
@@ -487,5 +496,5 @@ $('chartwrap').addEventListener('pointermove',e=>{
   tip.style.left=Math.max(0,Math.min(rect.width-125,e.clientX-rect.left-55))+'px';tip.style.top='4px';
 });
 $('chartwrap').addEventListener('pointerleave',()=>$('tooltip').hidden=true);
-current=sample();render();tick();load();loadDow();loadCalendar();loadNews();
+current=[];demo=false;render();tick();load();loadDow();loadCalendar();loadNews();
 setInterval(tick,1000);setInterval(load,60000);setInterval(loadResearch,900000);setInterval(loadDow,600000);setInterval(loadCalendar,600000);setInterval(loadNews,300000);

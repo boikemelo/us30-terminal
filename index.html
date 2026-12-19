@@ -12,12 +12,13 @@
   <div class="brand"><div class="brandmark"><svg viewBox="0 0 32 32" fill="none"><path d="M5 22l7-8 5 4 10-12" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 6h7v7" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div>US30<span> / </span>Terminal<small>MARKET INTELLIGENCE</small></div></div>
   <nav aria-label="Dashboard sections">
     <button class="nav active" data-target="overview" data-step="01">Overview</button>
-    <button class="nav" data-target="drivers" data-step="02">Market drivers</button>
-    <button class="nav" id="researchnav" data-target="dowresearch" data-step="03">Market research</button>
-    <button class="nav" data-target="macro" data-step="04">NFP / CPI / PPI</button>
-    <button class="nav" data-target="calendar" data-step="05">Calendar</button>
-    <button class="nav" data-target="news" data-step="06">Headlines</button>
-    <button class="nav" data-target="session" data-step="07">US session</button>
+    <button class="nav" data-target="signals" data-step="02">Signal confidence</button>
+    <button class="nav" data-target="drivers" data-step="03">Market drivers</button>
+    <button class="nav" id="researchnav" data-target="dowresearch" data-step="04">Market research</button>
+    <button class="nav" data-target="macro" data-step="05">NFP / CPI / PPI</button>
+    <button class="nav" data-target="calendar" data-step="06">Calendar</button>
+    <button class="nav" data-target="news" data-step="07">Headlines</button>
+    <button class="nav" data-target="session" data-step="08">US session</button>
   </nav>
   <div class="topright"><span class="clockicon">◷</span><span id="clock">--:--:--</span><button id="settings" class="iconbtn" aria-label="Settings" title="Settings">⚙</button></div>
 </header>
@@ -42,6 +43,19 @@
         <button id="method" class="method">How is the score calculated? ↗</button>
         <div class="nextopen"><span class="openicon">◷</span><div><small>Next US cash open</small><strong id="nextopen">—</strong></div><span id="countdown"></span></div>
       </article>
+    </div>
+  </section>
+  <section id="signals" class="lower">
+    <div class="sectionheading"><div><div class="eyebrow muted">TIMEFRAME SIGNALS</div><h2>Signal confidence</h2></div><span class="subtle" id="signal-fresh">Connecting market data</span></div>
+    <div class="panel researchpanel">
+      <div class="signal-toolbar"><div><h3 id="signal-title">US30 signals</h3><p>Fixed trend and momentum rules on completed candles.</p></div><button id="signal-refresh" class="newsmore">Refresh data</button></div>
+      <div id="signal-best" class="signal-best" aria-live="polite">Checking timeframes…</div>
+      <div id="signal-grid" class="signal-grid"></div>
+      <details class="macro-details"><summary>How confidence is calculated</summary>
+        <p>Each direction uses the 8 and 21 candle averages and three candle momentum, scaled by recent price movement. Historical tests compare each matching direction with the close three candles later. Tests use non-overlapping windows.</p>
+        <p>Hit rate is the fraction of past matches that moved in the predicted direction. The 95% Wilson lower bound reflects sample size under a simple statistical assumption. Markets and timeframes can be correlated. The best label requires at least 20 matches, a lower bound above 50% and a recent quote. It does not predict a guaranteed outcome.</p>
+        <p>US30 uses the cash Dow index and Gold uses gold futures. Bitcoin uses BTC/USD. Data may be delayed or unavailable. Three candles means 3 minutes on 1m, 3 hours on 1h and 3 trading days on 1D.</p>
+      </details>
     </div>
   </section>
   <section id="drivers" class="lower"><div class="sectionheading"><div><div class="eyebrow muted">CROSS MARKET SIGNALS</div><h2>Market drivers</h2></div><span class="subtle">Key inputs to the outlook</span></div><div class="drivergrid" id="drivergrid"></div></section>
@@ -202,4 +216,5 @@
 <script src="/app.js"></script>
 <script src="/macro-ui.js"></script>
 <script src="/bitcoin-ui.js"></script>
+<script src="/signals-ui.js"></script>
 </body></html>

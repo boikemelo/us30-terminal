@@ -108,3 +108,16 @@ main>.lower{margin-top:34px}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;transition:none!important}
 }
+.signal-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.signal-best{margin:14px 0;padding:12px 14px;border:1px solid var(--border);border-radius:9px;color:var(--muted);background:#0e1621}
+.signal-best-active,.signal-selected{border-color:#31584c!important;background:#142a25!important}
+.signal-best-active{color:#77dfb8}
+.signal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:10px}
+.signal-card{display:flex;flex-direction:column;gap:6px;padding:13px;border:1px solid var(--border);border-radius:10px;background:#0e1621;min-width:0}
+.signal-card-head{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.signal-card-head strong{font-size:16px}
+.signal-card b{font-size:20px}
+.signal-card small{color:var(--muted);font-size:11px;line-height:1.5}
+.signal-metric{font-size:12px;font-variant-numeric:tabular-nums}
+.signal-tag{font-size:9px;color:var(--green);font-weight:700}
+.signal-source{border-top:1px solid var(--border);padding-top:6px;margin-top:auto}
