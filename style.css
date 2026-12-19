@@ -130,3 +130,16 @@ main>.lower{margin-top:34px}
 .signal-detail-metrics .researchitem b{font-size:18px}
 button.signal-card{text-align:left;font:inherit;color:var(--text);cursor:pointer}
 button.signal-card:hover{border-color:#4cdbab}
+.signal-overview .bias-timeframes{margin:12px 0 16px}
+.signal-market-picker{display:flex;gap:6px;margin-top:12px}
+.signal-market-picker button{border:1px solid var(--border);border-radius:7px;background:#101923;color:var(--muted);padding:7px 14px;cursor:pointer;font:inherit;font-size:13px}
+.signal-market-picker button.selected{border-color:#4cdbab;background:#142a25;color:#77dfb8}
+.overview-signals{display:grid;grid-template-columns:1fr;gap:12px}
+.overview-signal-card{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:16px;border:1px solid var(--border);border-radius:10px;background:#0e1621;min-width:0}
+.overview-market-name{font-size:16px;color:var(--text)}
+.overview-side{font-size:20px}
+.overview-rate{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.overview-signal-card small{font-size:12px;color:var(--muted);line-height:1.4}
+.overview-detail{margin-top:auto;padding:6px 10px;border:1px solid var(--border);border-radius:6px;background:#172332;color:var(--text);cursor:pointer;font:inherit;font-size:12px}
+.overview-detail:hover{border-color:#4cdbab}
+.signal-expanded>summary{cursor:pointer;color:var(--muted);font-size:14px;padding:12px 0}

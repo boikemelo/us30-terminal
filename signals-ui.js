@@ -136,3 +136,66 @@
   paintFocus();loadFocus();loadBoard();
   setInterval(()=>{loadFocus();loadBoard();},60000);
 })();
+
+(()=>{
+  const names={us30:'US30',gold:'Gold',bitcoin:'Bitcoin'};
+  const buttons=[...document.querySelectorAll('[data-overview-tf]')];
+  const markets=[...document.querySelectorAll('[data-signal-market]')];
+  const grid=document.getElementById('overview-signals');
+  const status=document.getElementById('overview-fresh');
+  let market='us30',frame='15m',request=0;
+  const make=(tag,cls,text)=>{
+    const node=document.createElement(tag);
+    if(cls)node.className=cls;
+    if(text!==undefined)node.textContent=text;
+    return node;
+  };
+  function openDetail(){
+    const detail=document.getElementById('signal-expanded');
+    detail.open=true;detail.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  async function refresh(){
+    const id=++request,t=frame,m=market;
+    buttons.forEach(b=>{
+      const selected=b.dataset.overviewTf===t;
+      b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected));
+    });
+    markets.forEach(b=>{
+      const selected=b.dataset.signalMarket===m;
+      b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected));
+    });
+    const card=make('article','overview-signal-card');
+    card.append(make('strong','overview-market-name',names[m]+' · '+t),make('b','overview-side','Loading…'));
+    grid.replaceChildren(card);status.textContent='Checking '+t+' feed…';
+    try{
+      const response=await fetch('/api/signals?market='+m+'&timeframe='+t,{cache:'no-store',signal:AbortSignal.timeout(90000)});
+      if(!response.ok)throw Error();
+      const result=(await response.json()).result;
+      if(id!==request)return;
+      card.replaceChildren(make('strong','overview-market-name',names[m]+' · '+t));
+      if(!result||result.unavailable){card.append(make('b','overview-side','Unavailable'),make('small','', 'Feed unavailable'));status.textContent='Feed unavailable';return;}
+      const side=make('b','overview-side',result.side);
+      if(result.side==='Bullish')side.classList.add('uptext');
+      if(result.side==='Bearish')side.classList.add('downtext');
+      const rate=Number.isFinite(result.hitRate)?(result.hitRate*100).toFixed(0)+'%':'—';
+      card.append(side,make('div','overview-rate',rate),make('small','', 'Historical hit rate · '+result.n+' matches'));
+      card.append(make('small','overview-freshness',result.stale||!result.recent?'Older data / session closed':result.delay>0?'Delayed '+result.delay+' min':'Recent data'));
+      const button=make('button','overview-detail','View analysis');button.type='button';
+      button.addEventListener('click',openDetail);card.append(button);
+      status.textContent=t+' · Checked '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+    }catch{
+      if(id!==request)return;
+      card.replaceChildren(make('strong','overview-market-name',names[m]+' · '+t),make('b','overview-side','Unavailable'));
+      status.textContent='Feed unavailable';
+    }
+  }
+  buttons.forEach(b=>b.addEventListener('click',()=>document.querySelector('[data-bias-tf="'+b.dataset.overviewTf+'"]')?.click()));
+  markets.forEach(b=>b.addEventListener('click',()=>document.querySelector('.marketpicker [data-market="'+b.dataset.signalMarket+'"]')?.click()));
+  document.querySelector('.marketpicker').addEventListener('click',e=>{
+    const b=e.target.closest('[data-market]');if(!b||b.dataset.market===market)return;
+    market=b.dataset.market;
+    frame=document.querySelector('[data-bias-tf].selected')?.dataset.biasTf||'15m';refresh();
+  });
+  document.querySelectorAll('[data-bias-tf]').forEach(b=>b.addEventListener('click',()=>{frame=b.dataset.biasTf;refresh();}));
+  refresh();setInterval(refresh,60000);
+})();
