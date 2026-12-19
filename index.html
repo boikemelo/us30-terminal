@@ -34,12 +34,15 @@
         <div class="chartfoot"><span><i class="dot"></i> <span id="feedlabel">Connecting</span></span><span id="updated">—</span></div>
       </article>
       <article class="panel biaspanel">
-        <div class="biashead"><div><div class="eyebrow muted">DIRECTIONAL OUTLOOK</div><h2>US open bias</h2></div><span class="badge">◈ MODEL</span></div>
+        <div class="biashead"><div><div class="eyebrow muted">DIRECTIONAL OUTLOOK</div><h2>Timeframe bias</h2></div><span class="badge">◈ MODEL</span></div>
+        <div id="bias-timeframes" class="bias-timeframes" role="group" aria-label="Directional bias timeframe">
+          <button data-bias-tf="1m">1m</button><button data-bias-tf="5m">5m</button><button data-bias-tf="15m" class="selected">15m</button><button data-bias-tf="1h">1h</button><button data-bias-tf="4h">4h</button><button data-bias-tf="1D">1D</button><button data-bias-tf="1W">1W</button>
+        </div>
         <div class="gaugebox"><svg id="gauge" viewBox="0 0 240 134" aria-label="Directional bias gauge"><path d="M25 112 A95 95 0 0 1 215 112" fill="none" stroke="#26313e" stroke-width="14" stroke-linecap="round"/><path d="M25 112 A95 95 0 0 1 55 43" fill="none" stroke="#f17879" stroke-width="14" stroke-linecap="round"/><path d="M65 35 A95 95 0 0 1 175 35" fill="none" stroke="#e9b965" stroke-width="14" stroke-linecap="round"/><path d="M185 43 A95 95 0 0 1 215 112" fill="none" stroke="#4cdbab" stroke-width="14" stroke-linecap="round"/><g id="needle"><path d="M115 112 L120 32 L125 112Z" fill="#e9f1f6"/><circle cx="120" cy="112" r="8" fill="#dbe6ed" stroke="#17212c" stroke-width="3"/></g></svg></div>
         <div class="gaugekeys"><span>BEARISH</span><span>NEUTRAL</span><span>BULLISH</span></div>
-        <div class="biasresult"><strong id="bias">Neutral</strong><span id="score">Score 50 / 100</span></div>
-        <p id="biasdesc" class="biasdesc">Waiting for market inputs.</p>
-        <button id="newsjump" class="method">News tilt · <span id="overviewnews">Connecting</span> ↗</button>
+          <div class="biasresult"><strong id="bias">Loading</strong><span id="score">15m</span></div>
+          <p id="biasdesc" class="biasdesc">Waiting for timeframe data.</p>
+          <button id="newsjump" class="method">View timeframe analysis ↗</button>
         <button id="method" class="method">How is the score calculated? ↗</button>
         <div class="nextopen"><span class="openicon">◷</span><div><small>Next US cash open</small><strong id="nextopen">—</strong></div><span id="countdown"></span></div>
       </article>
@@ -50,6 +53,11 @@
     <div class="panel researchpanel">
       <div class="signal-toolbar"><div><h3 id="signal-title">US30 signals</h3><p>Fixed trend and momentum rules on completed candles.</p></div><button id="signal-refresh" class="newsmore">Refresh data</button></div>
       <div id="signal-best" class="signal-best" aria-live="polite">Checking timeframes…</div>
+      <div class="signal-detail">
+        <div class="signal-toolbar"><h3 id="signal-detail-title">15m analysis</h3><span id="signal-detail-status" class="subtle">Waiting for data</span></div>
+        <svg id="signal-chart" viewBox="0 0 600 150" preserveAspectRatio="none" role="img" aria-label="Selected timeframe closing prices"></svg>
+        <div id="signal-detail-metrics" class="signal-detail-metrics"></div>
+      </div>
       <div id="signal-grid" class="signal-grid"></div>
       <details class="macro-details"><summary>How confidence is calculated</summary>
         <p>Each direction uses the 8 and 21 candle averages and three candle momentum, scaled by recent price movement. Historical tests compare each matching direction with the close three candles later. Tests use non-overlapping windows.</p>

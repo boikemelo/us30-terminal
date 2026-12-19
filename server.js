@@ -201,7 +201,8 @@ http.createServer(async (req,res) => {
   const url = new URL(req.url,'http://localhost');
   if(url.pathname==='/api/signals'){
     try{
-      const data=await require('./signals').signalBoard(url.searchParams.get('market'));
+      const signals=require('./signals'),market=url.searchParams.get('market'),tf=url.searchParams.get('timeframe');
+      const data=tf?{market,checkedAt:Date.now(),result:await signals.signalFor(market,tf)}:await signals.signalBoard(market);
       res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});
       res.end(JSON.stringify(data));
     }catch{

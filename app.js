@@ -253,7 +253,6 @@ function renderNews(){
     $(id).textContent=label;$(id).className=score>0?'uptext':score<0?'downtext':'';
     $(detail).textContent=vals.length?vals.length+' distinct topic signals · headline estimate':'No clear headline signals in the last 24 hours';
   }
-  $('overviewnews').textContent=$(instrument==='gold'?'newsgold':'newsus').textContent;
   const box=$('newsitems');box.replaceChildren();
   const topic=$('newstopic').value,items=newsData.items.filter(x=>topic==='all'||x.category===topic);
   if(!items.length)box.append(newsElement('p','','No headlines match this topic.'));
@@ -282,7 +281,7 @@ async function loadNews(){
   }finally{newsLoading=false;$('newsrefresh').disabled=false;}
 }
 $('newsrefresh').onclick=loadNews;
-$('newsjump').onclick=()=>$('news').scrollIntoView({behavior:'smooth'});
+$('newsjump').onclick=()=>$('signals').scrollIntoView({behavior:'smooth'});
 $('newstopic').onchange=()=>{newsLimit=20;renderNews();};
 function render(){
   const gold = instrument === 'gold';
@@ -296,7 +295,7 @@ function render(){
   $('tickername').textContent=btc?'Bitcoin':gold?'Gold':'US30';
   $('tickerdesc').textContent=btc?'BTC / USD · spot':gold?'Gold futures · USD / troy oz':'Dow Jones Industrial Average';
   $('chart').setAttribute('aria-label',btc?'Bitcoin price chart':gold?'Gold price chart':'US30 price chart');
-  document.querySelector('.biashead h2').textContent=btc?'Bitcoin directional bias':gold?'Gold US session bias':'US open bias';
+  document.querySelector('.biashead h2').textContent='Timeframe bias';
   if(!q||q.unavailable){
     $('price').textContent='—';$('change').textContent='—';$('chart').replaceChildren();plotted=[];
     $('status').className='status demo';$('status').innerHTML='<i></i> Waiting for feed';
@@ -304,7 +303,9 @@ function render(){
     $('bias').textContent='Unavailable';$('score').textContent='Waiting for data';
     $('biasdesc').textContent='A current market feed is required.';
     $('needle').style.transform='rotate(0deg)';$('drivergrid').replaceChildren();
-    renderResearch();renderDow();return;
+    renderResearch();renderDow();
+    if(typeof renderTimeframeBias==='function')renderTimeframeBias();
+    return;
   }
   const change=(q.price/q.points[0][1]-1)*100;
   $('price').textContent=fmt(q.price);
@@ -337,39 +338,9 @@ function render(){
     const c=pct(v);
     return '<article class="driver"><div class="driverhead"><span class="drivericon">'+short+'</span><div><div class="drivername">'+name+'</div><div class="driversymbol">'+s+'</div></div></div><div class="drivervalue">'+fmt(v.price)+'</div><div class="driverchange '+(c<0?'negative':'')+'">'+signed(c)+'</div>'+spark(v,c>=0)+'<div class="driverrole">'+role+'</div></article>';
   }).join('');
-  if(btc){
-    renderResearch();renderDow();
-    if(typeof renderBitcoinBias==='function')renderBitcoinBias(q,current,demo);
-    else {$('bias').textContent='Loading';$('score').textContent='Bitcoin inputs';}
-    return;
-  }
-  let sum=0, weight=0;
-  const real = !demo && gold ? research?.macro.find(v=>v.id==='DFII10'&&!v.unavailable && Date.now()-Date.parse(v.date)<7*86400000) : null;
-  const inputs = gold ? [['GC=F',1],['DX-Y.NYB',-1],...(real?[]:[['^TNX',-1]]),['^VIX',1]] : specs.map(([s,,,,dir])=>[s,dir]);
-  inputs.forEach(([s,dir])=>{
-    const v=gold && s==='GC=F' ? (demo?current.find(x=>x.symbol===s):goldDaily) : current.find(x=>x.symbol===s);
-    if(!dir||!v||v.unavailable)return;
-    // Limit each input to prevent one volatile series dominating the score.
-    const scale={'^VIX':4,'DX-Y.NYB':.6,'^TNX':2}[s] || 1;
-    sum+=Math.max(-1,Math.min(1,pct(v)/scale))*dir; weight++;
-  });
-  if(real){sum+=Math.max(-1,Math.min(1,-(real.value-real.previous)/.05));weight++;}
-  if(!gold&&!demo&&dowData){
-    const fresh=dowData.stocks.filter(s=>!s.unavailable&&Date.now()-s.time>=0&&Date.now()-s.time<8*3600000);
-    if(fresh.length>=20){
-      sum+=fresh.reduce((a,s)=>a+Math.sign(s.price-s.previous),0)/fresh.length;weight++;
-    }
-  }
-  const score=weight?Math.round(50+45*sum/weight):50;
-  const label=score>=60?'Bullish':score<=40?'Bearish':'Neutral';
-  const color=label==='Bullish'?'#4cdbab':label==='Bearish'?'#f17879':'#e9b965';
-  $('bias').textContent=weight<3?'Unavailable':label;
-  $('bias').style.color=color;
-  $('score').textContent=weight<3?'Insufficient inputs':'Score '+score+' / 100';
-  $('needle').style.transform='rotate('+((score-50)*1.65)+'deg)';
-  $('biasdesc').textContent=weight<3?'More cross market inputs are needed.':(demo?'Illustrative model: ':'Indicative model: ')+(label==='Bullish'?'risk signals lean upward.':label==='Bearish'?'risk signals lean downward.':'cross market signals are mixed.')+' Based on '+weight+' inputs.';
   renderResearch();
   renderDow();
+  if(typeof renderTimeframeBias==='function')renderTimeframeBias();
 }
 async function load(){
   const id=++requestId;
@@ -472,17 +443,9 @@ function syncDashboardNav(){
 }
 window.addEventListener('scroll',()=>{if(!navFrame)navFrame=requestAnimationFrame(syncDashboardNav);},{passive:true});
 $('settings').onclick=()=>$('settingsdialog').showModal();
-const originalMethod = $('methoddialog').querySelector('form').innerHTML.replace(
-  'Each input is capped and equally weighted after scaling.',
-  'Each input is capped and equally weighted after scaling. Recent Dow constituent breadth adds one input when at least 20 quotes are available.'
-);
 $('method').onclick=()=>{
   const form=$('methoddialog').querySelector('form');
-  form.innerHTML=instrument==='bitcoin'
-    ? '<div class="dialoghead"><h2>Bitcoin bias methodology</h2><button class="iconbtn" aria-label="Close">×</button></div><p>The score combines recent BTC momentum, dollar and yield changes, equity risk appetite and perpetual funding. Each available input is capped.</p><p>Funding is treated as a crowding signal. Scores of 60 or above are bullish and 40 or below bearish. At least three inputs are required.</p><p>Signals can reverse quickly. Historical release comparisons appear in Bitcoin research.</p><button class="save">Close</button></form>'
-    : instrument==='gold'
-    ? '<div class="dialoghead"><h2>Gold bias methodology</h2><button class="iconbtn" aria-label="Close">×</button></div><p>The score combines daily gold futures momentum with the US dollar, 10 year real yield and VIX. When recent real yield data is unavailable, the nominal 10 year yield is used. A rising dollar or yield reduces the score. Rising gold or VIX increases it.</p><p>Each input is scaled and capped. Scores of 60 or above are bullish and 40 or below are bearish. At least three inputs are required. Weekly positioning and longer term demand are context only.</p><p>These relationships can change. The score is an indicative model and does not predict the US session with certainty.</p><button class="save">Close</button>'
-    : originalMethod;
+  form.innerHTML='<div class="dialoghead"><h2>Timeframe bias method</h2><button class="iconbtn" aria-label="Close">×</button></div><p>Each timeframe uses its own completed candles. The model combines the 8 and 21 candle averages with three candle momentum, scaled by recent price movement.</p><p>A positive or negative strength beyond the threshold gives a bullish or bearish bias. Other readings are neutral. No other timeframe or market changes this result.</p><p>Historical confidence measures matching past signals over the next three candles. Older quotes are flagged and can reflect a closed session.</p><button class="save">Close</button>';
   $('methoddialog').showModal();
 };
 $('timezone').onchange=()=>{

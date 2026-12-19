@@ -10,16 +10,18 @@ function wilson(hits,n){
   const z=1.96,p=hits/n,d=1+z*z/n;
   return Math.max(0,(p+z*z/(2*n)-z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n)))/d);
 }
-function direction(values,i){
-  if(i<21)return 0;
+function signalDetail(values,i){
+  if(i<21)return {side:0,strength:0,fast:null,slow:null,momentum:null};
   const mean=n=>values.slice(i-n+1,i+1).reduce((a,b)=>a+b,0)/n;
   let travel=0;
   for(let j=i-13;j<=i;j++)travel+=Math.abs(values[j]-values[j-1]);
   const scale=travel/14;
-  if(!scale)return 0;
-  const strength=(clamp((mean(8)-mean(21))/(2*scale))+clamp((values[i]-values[i-3])/(2*scale)))/2;
-  return strength>=0.3?1:strength<=-0.3?-1:0;
+  const fast=mean(8),slow=mean(21),momentum=values[i-3]?(values[i]/values[i-3]-1)*100:0;
+  if(!scale)return {side:0,strength:0,fast,slow,momentum};
+  const strength=(clamp((fast-slow)/(2*scale))+clamp((values[i]-values[i-3])/(2*scale)))/2;
+  return {side:strength>=0.3?1:strength<=-0.3?-1:0,strength,fast,slow,momentum};
 }
+function direction(values,i){return signalDetail(values,i).side;}
 function nyParts(t){
   return Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(t).map(p=>[p.type,p.value]));
 }
@@ -69,7 +71,7 @@ function evaluate(data,tf,market,ms){
   if(tf==='4h')rows=fourHour(rows,market);
   const values=rows.map(x=>x.close),i=values.length-1;
   if(i<24)return {tf,unavailable:true};
-  const side=direction(values,i);
+  const detail=signalDetail(values,i),side=detail.side;
   let n=0,hits=0;
   for(let j=21;j+3<values.length;j+=3){
     if(ms<86400000&&rows[j+3].time-rows[j].time>ms*4.5)continue;
@@ -80,41 +82,42 @@ function evaluate(data,tf,market,ms){
   }
   const last=rows.at(-1),quoteTime=Number.isFinite(data.quoteTime)?data.quoteTime:null;
   const age=quoteTime?now-quoteTime:now-(data.rows.at(-1).time);
-  const stale=age>(market==='bitcoin'?Math.max(1200000,ms*2):Math.max(1200000,ms*2));
-  const recent=quoteTime?now-quoteTime<=1200000:market==='bitcoin'&&now-data.rows.at(-1).time<=Math.max(ms,3600000);
+  const barAge=now-data.rows.at(-1).time;
+  const stale=age>Math.max(1200000,ms*2)||barAge>Math.max(1200000,ms*2);
+  const recent=!stale&&(quoteTime?now-quoteTime<=1200000:market==='bitcoin'&&barAge<=Math.max(ms,3600000));
   return {tf,side:side===1?'Bullish':side===-1?'Bearish':'Neutral',n,hits,
     hitRate:n?hits/n:null,lower:wilson(hits,n),lastBar:last.time,quoteTime,price:data.price,
-    source:data.source,delay:Number.isFinite(data.delay)?data.delay:null,stale,recent};
+    source:data.source,delay:Number.isFinite(data.delay)?data.delay:null,stale,recent,
+    detail:{strength:detail.strength,fast:detail.fast,slow:detail.slow,momentum:detail.momentum},
+    series:rows.slice(-60).map(x=>[x.time,x.close])};
 }
 const caches=new Map();
-async function signalBoard(market){
+async function signalFor(market,tf){
   if(!Object.hasOwn(symbols,market))market='us30';
-  const old=caches.get(market);
+  const config=intervals.find(x=>x[0]===tf);
+  if(!config)throw Error('Unknown timeframe');
+  const key=market+':'+tf,old=caches.get(key);
   if(old&&Date.now()-old.at<45000)return old.promise;
   const promise=(async()=>{
-    // Reuse hourly candles for the 4 hour calculation.
-    const shared=new Map();
-    const load=(interval,range)=>{
-      const key=interval+range;
-      if(!shared.has(key))shared.set(key,yahoo(symbols[market],interval,range));
-      return shared.get(key);
-    };
-    const results=await Promise.all(intervals.map(async ([tf,interval,range,ms])=>{
-      let data;
-      try{data=await load(interval,range);}catch{
-        if(market==='bitcoin'){
-          const k={'1m':1,'5m':5,'15m':15,'1h':60,'4h':240,'1D':1440,'1W':10080}[tf];
-          try{data=await kraken(k);}catch{}
-        }
+    const [,interval,range,ms]=config;
+    let data;
+    try{data=await yahoo(symbols[market],interval,range);}catch{
+      if(market==='bitcoin'){
+        const k={'1m':1,'5m':5,'15m':15,'1h':60,'4h':240,'1D':1440,'1W':10080}[tf];
+        try{data=await kraken(k);}catch{}
       }
-      try{return data?evaluate(data,tf,market,ms):{tf,unavailable:true};}
-      catch{return {tf,unavailable:true};}
-    }));
-    const eligible=results.filter(x=>!x.unavailable&&!x.stale&&x.recent&&x.side!=='Neutral'&&x.n>=20&&x.lower>0.5)
-      .sort((a,b)=>b.lower-a.lower||b.n-a.n);
-    return {market,checkedAt:Date.now(),results,best:eligible[0]?.tf||null};
+    }
+    try{return data?evaluate(data,tf,market,ms):{tf,unavailable:true};}
+    catch{return {tf,unavailable:true};}
   })();
-  caches.set(market,{at:Date.now(),promise});
+  caches.set(key,{at:Date.now(),promise});
   return promise;
 }
-module.exports={signalBoard,direction,wilson,evaluate,fourHour};
+async function signalBoard(market){
+  if(!Object.hasOwn(symbols,market))market='us30';
+  const results=await Promise.all(intervals.map(([tf])=>signalFor(market,tf)));
+  const eligible=results.filter(x=>!x.unavailable&&!x.stale&&x.recent&&x.side!=='Neutral'&&x.n>=20&&x.lower>0.5)
+    .sort((a,b)=>b.lower-a.lower||b.n-a.n);
+  return {market,checkedAt:Date.now(),results,best:eligible[0]?.tf||null};
+}
+module.exports={signalBoard,signalFor,direction,wilson,evaluate,fourHour};
