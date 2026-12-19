@@ -189,9 +189,20 @@ async function goldResearch() {
   researchCache = {at:Date.now(),promise};
   return promise;
 }
-const files = {'/':'index.html','/index.html':'index.html','/style.css':'style.css','/app.js':'app.js'};
+const files = {'/':'index.html','/index.html':'index.html','/style.css':'style.css','/app.js':'app.js','/macro-ui.js':'macro-ui.js'};
 http.createServer(async (req,res) => {
   const url = new URL(req.url,'http://localhost');
+  if (url.pathname === '/api/macro') {
+    try {
+      const data=await require('./macro').macroDesk();
+      res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});
+      res.end(JSON.stringify(data));
+    } catch {
+      res.writeHead(503,{'Content-Type':'application/json','Cache-Control':'no-store'});
+      res.end(JSON.stringify({error:'Release analysis unavailable'}));
+    }
+    return;
+  }
   if (url.pathname === '/api/news') {
     try {
       const data=await require('./news').marketNews();

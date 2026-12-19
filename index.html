@@ -10,7 +10,7 @@
 <body>
 <header class="topbar">
   <div class="brand"><div class="brandmark"><svg viewBox="0 0 32 32" fill="none"><path d="M5 22l7-8 5 4 10-12" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 6h7v7" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div>US30<span> / </span>Terminal<small>MARKET INTELLIGENCE</small></div></div>
-  <nav aria-label="Main navigation"><button class="nav active" data-target="overview">Overview</button><button class="nav" data-target="drivers">Market drivers</button><button class="nav" data-target="calendar">Economic calendar</button><button class="nav" data-target="news">High-impact news</button><button class="nav" data-target="session">US session</button></nav>
+  <nav aria-label="Main navigation"><button class="nav active" data-target="overview">Overview</button><button class="nav" data-target="drivers">Market drivers</button><button class="nav" data-target="calendar">Economic calendar</button><button class="nav" data-target="macro">NFP / CPI / PPI</button><button class="nav" data-target="news">Headlines</button><button class="nav" data-target="session">US session</button></nav>
   <div class="topright"><span class="clockicon">◷</span><span id="clock">--:--:--</span><button id="settings" class="iconbtn" aria-label="Settings" title="Settings">⚙</button></div>
 </header>
 <main>
@@ -49,8 +49,32 @@
       <p class="researchnote">Source <a href="https://www.forexfactory.com/calendar" target="_blank" rel="noreferrer">Forex Factory calendar ↗</a>. Times use your selected time zone. Forecasts and actuals appear when supplied by the feed. Check official releases at <a href="https://www.bls.gov/schedule/" target="_blank" rel="noreferrer">BLS</a>, <a href="https://www.bea.gov/news/schedule" target="_blank" rel="noreferrer">BEA</a> and the <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noreferrer">Federal Reserve</a>.</p>
     </div>
   </section>
+  <section id="macro" class="lower">
+    <div class="sectionheading"><div><div class="eyebrow muted">US ECONOMIC RELEASES</div><h2>NFP, CPI and PPI outlook</h2></div><span class="subtle" id="macro-fresh">Connecting BLS data</span></div>
+    <div class="panel researchpanel">
+      <div class="marketpicker macro-picker" role="group" aria-label="Select economic release"><button class="selected" data-macro="NFP">NFP</button><button data-macro="CPI">CPI</button><button data-macro="PPI">PPI</button></div>
+      <h3 id="macro-title">Nonfarm payrolls</h3>
+      <p id="macro-next">Checking the official release schedule.</p>
+      <div id="macro-pressure" class="macro-pressure"></div>
+      <div id="macro-bias" class="macro-cards"></div>
+      <p id="macro-scenario" class="researchnote"></p>
+      <details class="macro-details" open><summary>What feeds this release</summary>
+        <p>Latest published indicators compared with their preceding three-month average. Each group has equal weight. Scores use the previous 12 months of variability.</p>
+        <div class="tablewrap"><table class="dowtable"><thead><tr><th>Indicator</th><th>Month</th><th>Latest</th><th>Prior 3 avg</th><th>Pressure</th></tr></thead><tbody id="macro-inputs"></tbody></table></div>
+        <div id="macro-extra" class="macro-extra"></div>
+      </details>
+      <details class="macro-details" open><summary>Previous releases and market reactions</summary>
+        <p>Headline first-release values and observed price changes. A release-hour futures bar can include trading before the announcement. Daily changes include other market news.</p>
+        <div class="tablewrap"><table class="dowtable"><thead><tr><th>Release</th><th>Actual</th><th>Prior 3 avg</th><th>US30 hour</th><th>Gold hour</th><th>Dow day</th><th>Gold day</th></tr></thead><tbody id="macro-history"></tbody></table></div>
+      </details>
+      <details class="macro-details"><summary>How the bias works</summary>
+        <p>Indicator momentum is a proxy for release pressure, not a consensus forecast. Firm or soft readings are matched to past releases above or below their preceding three-release average. The model uses the median return and share of positive returns from matching events. It requires at least three observations and 60% agreement for a directional label. Hourly futures are preferred, with daily Dow and gold prices as a fallback.</p>
+        <p>Historical associations are not causal. Revisions, expectations, policy signals and concurrent news can reverse the reaction. These labels are not probabilities or trading advice.</p>
+      </details>
+    </div>
+  </section>
   <section id="news" class="lower">
-    <div class="sectionheading"><div><div class="eyebrow muted">NEWS AND DIRECTION</div><h2>High-impact news desk</h2></div><span class="subtle" id="newsfresh">Connecting news feeds</span></div>
+    <div class="sectionheading"><div><div class="eyebrow muted">NEWS AND DIRECTION</div><h2>Market headlines</h2></div><span class="subtle" id="newsfresh">Connecting news feeds</span></div>
     <div class="panel researchpanel">
       <div class="newscontrols"><p>Policy, inflation, jobs, rates, energy, equities and global risk. Headlines are checked every five minutes.</p><button id="newsrefresh">Refresh news</button></div>
       <div class="researchgrid newsbias">
@@ -142,4 +166,5 @@
 <dialog id="settingsdialog"><form method="dialog"><div class="dialoghead"><h2>Display settings</h2><button class="iconbtn" aria-label="Close">×</button></div><label for="timezone">Local time zone</label><select id="timezone"><option value="auto">Device time zone</option><option value="Europe/Berlin">Central Europe</option><option value="Europe/Athens">Eastern Europe</option><option value="Europe/London">London</option><option value="America/New_York">New York</option><option value="Africa/Johannesburg">Johannesburg</option><option value="Asia/Dubai">Dubai</option></select><p>US cash open is 09:30 New York time. Your local equivalent is calculated for each date.</p><button class="save">Done</button></form></dialog>
 <dialog id="methoddialog"><form method="dialog"><div class="dialoghead"><h2>Bias methodology</h2><button class="iconbtn" aria-label="Close">×</button></div><p>The score combines daily percentage moves in S&amp;P, Nasdaq and Dow futures, VIX, the dollar and the US 10 year yield. Futures contribute positively; rising VIX, dollar and yields contribute negatively. Each input is capped and equally weighted after scaling.</p><p>Scores of 60 or above are bullish; 40 or below are bearish. Other scores are neutral. At least three inputs are required. Oil and gold are context only.</p><p>This is a current heuristic, not a forecast probability. Relationships can change, especially around economic releases. Check timestamps and the US session calendar.</p><button class="save">Close</button></form></dialog>
 <script src="/app.js"></script>
+<script src="/macro-ui.js"></script>
 </body></html>

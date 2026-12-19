@@ -1,0 +1,1094 @@
+{
+  "inputs": {
+    "NFP": [
+      {
+        "id": "CES0000000001",
+        "name": "Nonfarm payrolls",
+        "group": "Payroll growth",
+        "mode": "levelChange",
+        "date": "2026-11",
+        "value": -6,
+        "priorAverage": 111,
+        "score": -1
+      },
+      {
+        "id": "CES0500000001",
+        "name": "Private payrolls",
+        "group": "Payroll growth",
+        "mode": "levelChange",
+        "date": "2026-11",
+        "value": 6,
+        "priorAverage": 101.33333333333333,
+        "score": -1
+      },
+      {
+        "id": "LNS14000000",
+        "name": "Unemployment rate",
+        "group": "Labour slack",
+        "mode": "difference",
+        "date": "2026-11",
+        "value": -0.09999999999999964,
+        "priorAverage": 0,
+        "score": 1
+      },
+      {
+        "id": "CES6056132001",
+        "name": "Temporary help jobs",
+        "group": "Labour slack",
+        "mode": "levelChange",
+        "date": "2026-11",
+        "value": 11.299999999999727,
+        "priorAverage": 0.43333333333339397,
+        "score": 0.9101503861160788
+      },
+      {
+        "id": "CES0500000003",
+        "name": "Hourly earnings",
+        "group": "Wages and hours",
+        "mode": "percent",
+        "date": "2026-11",
+        "value": 0.2104155707522315,
+        "priorAverage": 0.3353981867270391,
+        "score": -1
+      },
+      {
+        "id": "CES0500000002",
+        "name": "Weekly hours",
+        "group": "Wages and hours",
+        "mode": "difference",
+        "date": "2026-11",
+        "value": 0,
+        "priorAverage": 0.033333333333333805,
+        "score": -0.48507125007269525
+      },
+      {
+        "id": "JTS000000000000000JOL",
+        "name": "Job openings",
+        "group": "Hiring demand",
+        "mode": "levelChange",
+        "date": "2026-10",
+        "value": 214,
+        "priorAverage": 114.33333333333333,
+        "score": 0.27887902437892653
+      },
+      {
+        "id": "JTS000000000000000HIR",
+        "name": "Hires rate",
+        "group": "Hiring demand",
+        "mode": "difference",
+        "date": "2026-10",
+        "value": 0,
+        "priorAverage": 0,
+        "score": 0
+      },
+      {
+        "id": "JTS000000000000000QUR",
+        "name": "Quits rate",
+        "group": "Hiring demand",
+        "mode": "difference",
+        "date": "2026-10",
+        "value": -0.10000000000000009,
+        "priorAverage": 0.06666666666666672,
+        "score": -1
+      },
+      {
+        "id": "CES3000000001",
+        "name": "Manufacturing jobs",
+        "group": "Sector hiring",
+        "mode": "levelChange",
+        "date": "2026-11",
+        "value": 13,
+        "priorAverage": 18.666666666666668,
+        "score": -0.4919405936747136
+      },
+      {
+        "id": "CES2000000001",
+        "name": "Construction jobs",
+        "group": "Sector hiring",
+        "mode": "levelChange",
+        "date": "2026-11",
+        "value": 8,
+        "priorAverage": 9,
+        "score": -0.05723703177880481
+      },
+      {
+        "id": "CES6500000001",
+        "name": "Health care jobs",
+        "group": "Sector hiring",
+        "mode": "levelChange",
+        "date": "2026-11",
+        "value": 24,
+        "priorAverage": 33.333333333333336,
+        "score": -0.2280174899612656
+      },
+      {
+        "id": "CES7000000001",
+        "name": "Leisure and hospitality jobs",
+        "group": "Sector hiring",
+        "mode": "levelChange",
+        "date": "2026-11",
+        "value": -31,
+        "priorAverage": 10.333333333333334,
+        "score": -1
+      },
+      {
+        "id": "CES9000000001",
+        "name": "Government jobs",
+        "group": "Sector hiring",
+        "mode": "levelChange",
+        "date": "2026-11",
+        "value": -12,
+        "priorAverage": 9.666666666666666,
+        "score": -1
+      },
+      {
+        "id": "CES4300000001",
+        "name": "Transport and warehousing jobs",
+        "group": "Sector hiring",
+        "mode": "levelChange",
+        "date": "2026-11",
+        "value": -12.599999999999454,
+        "priorAverage": 11.466666666666546,
+        "score": -0.872849594393454
+      }
+    ],
+    "CPI": [
+      {
+        "id": "CUSR0000SA0",
+        "name": "Headline CPI",
+        "group": "Broad prices",
+        "mode": "percent",
+        "date": "2026-11",
+        "value": -0.08296886297098904,
+        "priorAverage": 0.4649502593353135,
+        "score": -1
+      },
+      {
+        "id": "CUSR0000SA0L1E",
+        "name": "Core CPI",
+        "group": "Broad prices",
+        "mode": "percent",
+        "date": "2026-11",
+        "value": 0.24477787584584743,
+        "priorAverage": 0.3069666533109657,
+        "score": -0.6532067660409734
+      },
+      {
+        "id": "CUSR0000SAH1",
+        "name": "Shelter",
+        "group": "Housing",
+        "mode": "percent",
+        "date": "2026-11",
+        "value": 0.4081029675179648,
+        "priorAverage": 0.3197431763671821,
+        "score": 0.7120302466935418
+      },
+      {
+        "id": "CUSR0000SEHA",
+        "name": "Rent",
+        "group": "Housing",
+        "mode": "percent",
+        "date": "2026-11",
+        "value": 0.21668952467890357,
+        "priorAverage": 0.20728457313521353,
+        "score": 0.08662865371437867
+      },
+      {
+        "id": "CUSR0000SAF1",
+        "name": "Food",
+        "group": "Food and energy",
+        "mode": "percent",
+        "date": "2026-11",
+        "value": 0.5219603900787684,
+        "priorAverage": 0.21435639995495878,
+        "score": 1
+      },
+      {
+        "id": "CUSR0000SA0E",
+        "name": "Energy",
+        "group": "Food and energy",
+        "mode": "percent",
+        "date": "2026-11",
+        "value": -4.558241254332051,
+        "priorAverage": 2.6639390837415102,
+        "score": -1
+      },
+      {
+        "id": "CUSR0000SETA02",
+        "name": "Used vehicles",
+        "group": "Core components",
+        "mode": "percent",
+        "date": "2026-11",
+        "value": -1.5665810854367357,
+        "priorAverage": -0.06313701185013769,
+        "score": -1
+      },
+      {
+        "id": "CUSR0000SAM",
+        "name": "Medical care",
+        "group": "Core components",
+        "mode": "percent",
+        "date": "2026-11",
+        "value": -0.0344147395811345,
+        "priorAverage": 0.07213305013057392,
+        "score": -0.4529448949309519
+      },
+      {
+        "id": "CUSR0000SAS4",
+        "name": "Transportation services",
+        "group": "Core components",
+        "mode": "percent",
+        "date": "2026-11",
+        "value": 0.30355900454910323,
+        "priorAverage": 0.6260606945960978,
+        "score": -0.5892420435056516
+      },
+      {
+        "id": "CUSR0000SAF11",
+        "name": "Food at home",
+        "group": "Food and energy",
+        "mode": "percent",
+        "date": "2026-11",
+        "value": 0.6479916908242345,
+        "priorAverage": 0.13693263383576607,
+        "score": 1
+      },
+      {
+        "id": "CUSR0000SETB01",
+        "name": "Gasoline",
+        "group": "Food and energy",
+        "mode": "percent",
+        "date": "2026-11",
+        "value": -8.583901931305649,
+        "priorAverage": 4.677146990456063,
+        "score": -1
+      },
+      {
+        "id": "CUSR0000SETA01",
+        "name": "New vehicles",
+        "group": "Core components",
+        "mode": "percent",
+        "date": "2026-11",
+        "value": 0.217313977012501,
+        "priorAverage": 0.20724482750897147,
+        "score": 0.06936344970329764
+      },
+      {
+        "id": "CUSR0000SAA",
+        "name": "Apparel",
+        "group": "Core components",
+        "mode": "percent",
+        "date": "2026-11",
+        "value": -0.08249078366244778,
+        "priorAverage": 0.13451562284383378,
+        "score": -0.43486608499906737
+      },
+      {
+        "id": "CUSR0000SAR",
+        "name": "Recreation",
+        "group": "Core components",
+        "mode": "percent",
+        "date": "2026-11",
+        "value": 0.09243651786201568,
+        "priorAverage": 0.4435275778039334,
+        "score": -0.840361302398257
+      },
+      {
+        "id": "CUSR0000SEEB",
+        "name": "Education",
+        "group": "Core components",
+        "mode": "percent",
+        "date": "2026-11",
+        "value": 0.19136921622151526,
+        "priorAverage": 0.5733746019681574,
+        "score": -1
+      }
+    ],
+    "PPI": [
+      {
+        "id": "WPSFD4",
+        "name": "Final demand PPI",
+        "group": "Broad prices",
+        "mode": "percent",
+        "date": "2026-11",
+        "value": -0.12505392950711292,
+        "priorAverage": 0.638235360306331,
+        "score": -1
+      },
+      {
+        "id": "WPSFD49116",
+        "name": "Less food, energy and trade",
+        "group": "Broad prices",
+        "mode": "percent",
+        "date": "2026-11",
+        "value": 0.35625763779092434,
+        "priorAverage": 0.3842998430256446,
+        "score": -0.1671673033104977
+      },
+      {
+        "id": "WPSFD41",
+        "name": "Final demand goods",
+        "group": "Goods",
+        "mode": "percent",
+        "date": "2026-11",
+        "value": -1.4280719188796254,
+        "priorAverage": 1.3982110138149872,
+        "score": -1
+      },
+      {
+        "id": "WPSFD49111",
+        "name": "Goods less energy",
+        "group": "Goods",
+        "mode": "percent",
+        "date": "2026-11",
+        "value": 0.14915531997976572,
+        "priorAverage": 0.4823388366241928,
+        "score": -1
+      },
+      {
+        "id": "WPSFD42",
+        "name": "Final demand services",
+        "group": "Services",
+        "mode": "percent",
+        "date": "2026-11",
+        "value": 0.45973508083463344,
+        "priorAverage": 0.30329486512390424,
+        "score": 0.4203607212302346
+      },
+      {
+        "id": "WPSFD43",
+        "name": "Final demand construction",
+        "group": "Construction",
+        "mode": "percent",
+        "date": "2026-11",
+        "value": 0.05167311275700026,
+        "priorAverage": 0.6028019278546052,
+        "score": -0.7090993128985461
+      },
+      {
+        "id": "WPSFD412",
+        "name": "Final demand energy",
+        "group": "Goods",
+        "mode": "percent",
+        "date": "2026-11",
+        "value": -6.822374471465964,
+        "priorAverage": 4.906157118392862,
+        "score": -1
+      },
+      {
+        "id": "WPSFD411",
+        "name": "Final demand food",
+        "group": "Goods",
+        "mode": "percent",
+        "date": "2026-11",
+        "value": -0.8455338863013528,
+        "priorAverage": 0.7259698924510579,
+        "score": -1
+      },
+      {
+        "id": "WPSFD413",
+        "name": "Goods less food and energy",
+        "group": "Goods",
+        "mode": "percent",
+        "date": "2026-11",
+        "value": 0.4355395142108254,
+        "priorAverage": 0.41304113217831934,
+        "score": 0.1221659180754899
+      },
+      {
+        "id": "WPSFD423",
+        "name": "Trade services",
+        "group": "Services",
+        "mode": "percent",
+        "date": "2026-11",
+        "value": 0.7537144780497051,
+        "priorAverage": 0.16302487175366234,
+        "score": 0.4208911252941458
+      },
+      {
+        "id": "WPSFD422",
+        "name": "Transportation and warehousing",
+        "group": "Services",
+        "mode": "percent",
+        "date": "2026-11",
+        "value": 0.8618797866970951,
+        "priorAverage": 2.2925959118947383,
+        "score": -1
+      },
+      {
+        "id": "WPSID51",
+        "name": "Stage 1 intermediate demand",
+        "group": "Pipeline prices",
+        "mode": "percent",
+        "date": "2026-11",
+        "value": -0.09033999108182256,
+        "priorAverage": 1.4520790521134863,
+        "score": -1
+      },
+      {
+        "id": "WPSID52",
+        "name": "Stage 2 intermediate demand",
+        "group": "Pipeline prices",
+        "mode": "percent",
+        "date": "2026-11",
+        "value": -0.7787832792155669,
+        "priorAverage": 1.7043910131811242,
+        "score": -1
+      }
+    ]
+  },
+  "inputsAt": 1797680999194,
+  "history": [
+    {
+      "type": "CPI",
+      "date": "2025-10-24T12:30:00.000Z",
+      "url": "https://www.bls.gov/news.release/archives/cpi_10242025.htm",
+      "actual": 0.3,
+      "us30Day": 1.0110531040466109,
+      "goldDay": -0.1881583554853683,
+      "ymHour": null,
+      "goldHour": null,
+      "prior": null,
+      "priorMean": null
+    },
+    {
+      "type": "NFP",
+      "date": "2025-11-20T13:30:00.000Z",
+      "url": "https://www.bls.gov/news.release/archives/empsit_11202025.htm",
+      "actual": 119,
+      "us30Day": -0.8377072393276896,
+      "goldDay": -0.5584414753465383,
+      "ymHour": null,
+      "goldHour": null,
+      "prior": null,
+      "priorMean": null
+    },
+    {
+      "type": "PPI",
+      "date": "2025-11-25T13:30:00.000Z",
+      "url": "https://www.bls.gov/news.release/archives/ppi_11252025.htm",
+      "actual": 0.3,
+      "us30Day": 1.429934191742377,
+      "goldDay": 1.1186568651835316,
+      "ymHour": null,
+      "goldHour": null,
+      "prior": null,
+      "priorMean": null
+    },
+    {
+      "type": "NFP",
+      "date": "2025-12-16T13:30:00.000Z",
+      "url": "https://www.bls.gov/news.release/archives/empsit_12162025.htm",
+      "actual": 64,
+      "us30Day": -0.624366712092217,
+      "goldDay": -0.06690326846119365,
+      "ymHour": null,
+      "goldHour": null,
+      "prior": 119,
+      "priorMean": null
+    },
+    {
+      "type": "CPI",
+      "date": "2025-12-18T13:30:00.000Z",
+      "url": "https://www.bls.gov/news.release/archives/cpi_12182025.htm",
+      "actual": 0.2,
+      "us30Day": 0.13758270787829208,
+      "goldDay": -0.21490894976158303,
+      "ymHour": null,
+      "goldHour": null,
+      "prior": 0.3,
+      "priorMean": null
+    },
+    {
+      "type": "NFP",
+      "date": "2026-01-09T13:30:00.000Z",
+      "url": "https://www.bls.gov/news.release/archives/empsit_01092026.htm",
+      "actual": 50,
+      "us30Day": 0.483011426148372,
+      "goldDay": 0.9011972396955503,
+      "ymHour": 0.23623955094294047,
+      "goldHour": 0.3888593832745757,
+      "prior": 64,
+      "priorMean": null
+    },
+    {
+      "type": "CPI",
+      "date": "2026-01-13T13:30:00.000Z",
+      "url": "https://www.bls.gov/news.release/archives/cpi_01132026.htm",
+      "actual": 0.3,
+      "us30Day": -0.8030033026151573,
+      "goldDay": -0.338052245996312,
+      "ymHour": 0.1428686413393443,
+      "goldHour": 0.38680930812553527,
+      "prior": 0.2,
+      "priorMean": null
+    },
+    {
+      "type": "PPI",
+      "date": "2026-01-14T13:30:00.000Z",
+      "url": "https://www.bls.gov/news.release/archives/ppi_01142026.htm",
+      "actual": 0.2,
+      "us30Day": -0.08611031283756176,
+      "goldDay": 0.7958099819332487,
+      "ymHour": -0.06900330809976873,
+      "goldHour": -0.06886583414030811,
+      "prior": 0.3,
+      "priorMean": null
+    },
+    {
+      "type": "PPI",
+      "date": "2026-01-30T13:30:00.000Z",
+      "url": "https://www.bls.gov/news.release/archives/ppi_01302026.htm",
+      "actual": 0.5,
+      "us30Day": -0.3649565020598544,
+      "goldDay": -10.779554287274529,
+      "ymHour": -0.12661846995875026,
+      "goldHour": -0.9326343305496532,
+      "prior": 0.2,
+      "priorMean": null
+    },
+    {
+      "type": "NFP",
+      "date": "2026-02-11T13:30:00.000Z",
+      "url": "https://www.bls.gov/news.release/archives/empsit_02112026.htm",
+      "actual": 130,
+      "us30Day": -0.1329839812131861,
+      "goldDay": 1.341681574239706,
+      "ymHour": 0.4571928359870414,
+      "goldHour": -0.35046309043074153,
+      "prior": 50,
+      "priorMean": 77.66666666666667
+    },
+    {
+      "type": "CPI",
+      "date": "2026-02-13T13:30:00.000Z",
+      "url": "https://www.bls.gov/news.release/archives/cpi_02132026.htm",
+      "actual": 0.2,
+      "us30Day": 0.09898333350053523,
+      "goldDay": 1.9784153317394804,
+      "ymHour": 0.26511778515341256,
+      "goldHour": 0.36873551791081205,
+      "prior": 0.3,
+      "priorMean": 0.26666666666666666
+    },
+    {
+      "type": "PPI",
+      "date": "2026-02-27T13:30:00.000Z",
+      "url": "https://www.bls.gov/news.release/archives/ppi_02272026.htm",
+      "actual": 0.5,
+      "us30Day": -1.0531025793898974,
+      "goldDay": 1.033839763814104,
+      "ymHour": -0.2502186870638967,
+      "goldHour": 0.6974695876164949,
+      "prior": 0.5,
+      "priorMean": 0.3333333333333333
+    },
+    {
+      "type": "NFP",
+      "date": "2026-03-06T13:30:00.000Z",
+      "url": "https://www.bls.gov/news.release/archives/empsit_03062026.htm",
+      "actual": -92,
+      "us30Day": -0.9450317450219403,
+      "goldDay": 1.57520619299083,
+      "ymHour": -0.694444444444442,
+      "goldHour": 0.043202666923169986,
+      "prior": 130,
+      "priorMean": 81.33333333333333
+    },
+    {
+      "type": "CPI",
+      "date": "2026-03-11T12:30:00.000Z",
+      "url": "https://www.bls.gov/news.release/archives/cpi_03112026.htm",
+      "actual": 0.3,
+      "us30Day": -0.6062949838068321,
+      "goldDay": -1.2018084131618867,
+      "ymHour": -0.22659561075909496,
+      "goldHour": -0.26210991470535516,
+      "prior": 0.2,
+      "priorMean": 0.2333333333333333
+    },
+    {
+      "type": "PPI",
+      "date": "2026-03-18T12:30:00.000Z",
+      "url": "https://www.bls.gov/news.release/archives/ppi_03182026.htm",
+      "actual": 0.7,
+      "us30Day": -1.6345179141790234,
+      "goldDay": -2.2363323276259672,
+      "ymHour": -0.8486890597030672,
+      "goldHour": -1.0032631585510265,
+      "prior": 0.5,
+      "priorMean": 0.39999999999999997
+    },
+    {
+      "type": "NFP",
+      "date": "2026-04-03T12:30:00.000Z",
+      "url": "https://www.bls.gov/news.release/archives/empsit_04032026.htm",
+      "actual": -133,
+      "us30Day": null,
+      "goldDay": null,
+      "ymHour": null,
+      "goldHour": null,
+      "prior": -92,
+      "priorMean": 29.333333333333332
+    },
+    {
+      "type": "CPI",
+      "date": "2026-04-10T12:30:00.000Z",
+      "url": "https://www.bls.gov/news.release/archives/cpi_04102026.htm",
+      "actual": 0.9,
+      "us30Day": -0.5587340344767378,
+      "goldDay": -0.6351203332555011,
+      "ymHour": 0.04546299931804665,
+      "goldHour": 0.07094806607677029,
+      "prior": 0.3,
+      "priorMean": 0.26666666666666666
+    },
+    {
+      "type": "PPI",
+      "date": "2026-04-14T12:30:00.000Z",
+      "url": "https://www.bls.gov/news.release/archives/ppi_04142026.htm",
+      "actual": 0.5,
+      "us30Day": 0.6589585504451101,
+      "goldDay": 1.7347022906939902,
+      "ymHour": 0.02682901661335002,
+      "goldHour": -0.07922063103512622,
+      "prior": 0.7,
+      "priorMean": 0.5666666666666667
+    },
+    {
+      "type": "NFP",
+      "date": "2026-05-08T12:30:00.000Z",
+      "url": "https://www.bls.gov/news.release/archives/empsit_05082026.htm",
+      "actual": 115,
+      "us30Day": 0.024580950322694584,
+      "goldDay": 0.420308080816989,
+      "ymHour": 0,
+      "goldHour": 0.13961073836594728,
+      "prior": -133,
+      "priorMean": -31.666666666666668
+    },
+    {
+      "type": "CPI",
+      "date": "2026-05-12T12:30:00.000Z",
+      "url": "https://www.bls.gov/news.release/archives/cpi_05122026.htm",
+      "actual": 0.6,
+      "us30Day": 0.11284668191930969,
+      "goldDay": -0.8881933357000271,
+      "ymHour": 0.11655245865402897,
+      "goldHour": -0.014851952752148456,
+      "prior": 0.9,
+      "priorMean": 0.4666666666666666
+    },
+    {
+      "type": "PPI",
+      "date": "2026-05-13T12:30:00.000Z",
+      "url": "https://www.bls.gov/news.release/archives/ppi_05132026.htm",
+      "actual": 1.4,
+      "us30Day": -0.1353669992934181,
+      "goldDay": 0.42673947909028787,
+      "ymHour": -0.2191835913935236,
+      "goldHour": -0.3018067828430615,
+      "prior": 0.5,
+      "priorMean": 0.5666666666666667
+    },
+    {
+      "type": "NFP",
+      "date": "2026-06-05T12:30:00.000Z",
+      "url": "https://www.bls.gov/news.release/archives/empsit_06052026.htm",
+      "actual": 172,
+      "us30Day": -1.3481815783719986,
+      "goldDay": -3.101003225582688,
+      "ymHour": -0.027073019801981957,
+      "goldHour": -1.4519457043050576,
+      "prior": 115,
+      "priorMean": -36.666666666666664
+    },
+    {
+      "type": "CPI",
+      "date": "2026-06-10T12:30:00.000Z",
+      "url": "https://www.bls.gov/news.release/archives/cpi_06102026.htm",
+      "actual": 0.5,
+      "us30Day": -1.8739701119381835,
+      "goldDay": -3.5717642110932535,
+      "ymHour": 0.3645007923930299,
+      "goldHour": -0.007189733435364332,
+      "prior": 0.6,
+      "priorMean": 0.6
+    },
+    {
+      "type": "PPI",
+      "date": "2026-06-11T12:30:00.000Z",
+      "url": "https://www.bls.gov/news.release/archives/ppi_06112026.htm",
+      "actual": 1.1,
+      "us30Day": 1.8629636515815395,
+      "goldDay": -0.46693454623379926,
+      "ymHour": -0.24410573946177516,
+      "goldHour": 0.039018208060515036,
+      "prior": 1.4,
+      "priorMean": 0.8666666666666666
+    },
+    {
+      "type": "NFP",
+      "date": "2026-07-02T12:30:00.000Z",
+      "url": "https://www.bls.gov/news.release/archives/empsit_07022026.htm",
+      "actual": 57,
+      "us30Day": 1.137232236762853,
+      "goldDay": 1.0606577994451527,
+      "ymHour": 0.2636120540878917,
+      "goldHour": 1.3047838161227565,
+      "prior": 172,
+      "priorMean": 51.333333333333336
+    },
+    {
+      "type": "CPI",
+      "date": "2026-07-14T12:30:00.000Z",
+      "url": "https://www.bls.gov/news.release/archives/cpi_07142026.htm",
+      "actual": -0.4,
+      "us30Day": 0.018341248716846614,
+      "goldDay": 1.5977232638524574,
+      "ymHour": 0.3183317130821095,
+      "goldHour": 1.124177351584743,
+      "prior": 0.5,
+      "priorMean": 0.6666666666666666
+    },
+    {
+      "type": "PPI",
+      "date": "2026-07-15T12:30:00.000Z",
+      "url": "https://www.bls.gov/news.release/archives/ppi_07152026.htm",
+      "actual": -0.3,
+      "us30Day": 0.2863760224673051,
+      "goldDay": -0.43983346582088245,
+      "ymHour": 0.14959288013633998,
+      "goldHour": 0.7342628007998675,
+      "prior": 1.1,
+      "priorMean": 1
+    },
+    {
+      "type": "NFP",
+      "date": "2026-08-07T12:30:00.000Z",
+      "url": "https://www.bls.gov/news.release/archives/empsit_08072026.htm",
+      "actual": null,
+      "us30Day": 0.28176271473461245,
+      "goldDay": 2.3281257647848497,
+      "ymHour": 0.20536160293056493,
+      "goldHour": 0.9427887450762062,
+      "prior": 57,
+      "priorMean": 114.66666666666667
+    },
+    {
+      "type": "CPI",
+      "date": "2026-08-12T12:30:00.000Z",
+      "url": "https://www.bls.gov/news.release/archives/cpi_08122026.htm",
+      "actual": 0.1,
+      "us30Day": -0.04012137642245284,
+      "goldDay": 0.5944451096178138,
+      "ymHour": 0.12412924262634739,
+      "goldHour": 0.5768780415908115,
+      "prior": -0.4,
+      "priorMean": 0.23333333333333336
+    },
+    {
+      "type": "PPI",
+      "date": "2026-08-13T12:30:00.000Z",
+      "url": "https://www.bls.gov/news.release/archives/ppi_08132026.htm",
+      "actual": 0,
+      "us30Day": 0.12966040640634002,
+      "goldDay": -1.0542831036653655,
+      "ymHour": 0.08887572211524475,
+      "goldHour": 0.3239937528124681,
+      "prior": -0.3,
+      "priorMean": 0.7333333333333334
+    },
+    {
+      "type": "NFP",
+      "date": "2026-09-04T12:30:00.000Z",
+      "url": "https://www.bls.gov/news.release/archives/empsit_09042026.htm",
+      "actual": 162,
+      "us30Day": -0.5063868068759692,
+      "goldDay": -1.3942995671517133,
+      "ymHour": -0.23457134878525077,
+      "goldHour": -1.6107883406226264,
+      "prior": 57,
+      "priorMean": 114.66666666666667
+    },
+    {
+      "type": "PPI",
+      "date": "2026-09-10T12:30:00.000Z",
+      "url": "https://www.bls.gov/news.release/archives/ppi_09102026.htm",
+      "actual": 0.1,
+      "us30Day": -0.6043425050499818,
+      "goldDay": -1.1971302326283961,
+      "ymHour": -0.28599755948749417,
+      "goldHour": -0.7924289428480558,
+      "prior": 0,
+      "priorMean": 0.26666666666666666
+    },
+    {
+      "type": "CPI",
+      "date": "2026-09-11T12:30:00.000Z",
+      "url": "https://www.bls.gov/news.release/archives/cpi_09112026.htm",
+      "actual": 0.4,
+      "us30Day": 0.978001126916106,
+      "goldDay": 0.03630562310619201,
+      "ymHour": 0.4600026722146877,
+      "goldHour": 1.257056715086713,
+      "prior": 0.1,
+      "priorMean": 0.06666666666666667
+    },
+    {
+      "type": "NFP",
+      "date": "2026-10-02T12:30:00.000Z",
+      "url": "https://www.bls.gov/news.release/archives/empsit_10022026.htm",
+      "actual": 29,
+      "us30Day": 0.4916930392793839,
+      "goldDay": -0.9518597401209083,
+      "ymHour": 0.5594079599090973,
+      "goldHour": 0.8714281209189156,
+      "prior": 162,
+      "priorMean": 130.33333333333334
+    },
+    {
+      "type": "CPI",
+      "date": "2026-10-14T12:30:00.000Z",
+      "url": "https://www.bls.gov/news.release/archives/cpi_10142026.htm",
+      "actual": 0.6,
+      "us30Day": -0.09409908686009993,
+      "goldDay": -1.6613579486412178,
+      "ymHour": -0.6315991553081157,
+      "goldHour": -1.0067736150248585,
+      "prior": 0.4,
+      "priorMean": 0.033333333333333326
+    },
+    {
+      "type": "PPI",
+      "date": "2026-10-15T12:30:00.000Z",
+      "url": "https://www.bls.gov/news.release/archives/ppi_10152026.htm",
+      "actual": 1.3,
+      "us30Day": 1.0774796314428015,
+      "goldDay": 1.514160441860124,
+      "ymHour": 0.29065291037881913,
+      "goldHour": 0.1704255176260494,
+      "prior": 0.1,
+      "priorMean": -0.06666666666666667
+    },
+    {
+      "type": "NFP",
+      "date": "2026-11-06T13:30:00.000Z",
+      "url": "https://www.bls.gov/news.release/archives/empsit_11062026.htm",
+      "actual": 165,
+      "us30Day": -0.46062507055586455,
+      "goldDay": -0.9383760217880122,
+      "ymHour": 0.11754564689288038,
+      "goldHour": -0.42249502345574896,
+      "prior": 29,
+      "priorMean": 82.66666666666667
+    },
+    {
+      "type": "CPI",
+      "date": "2026-11-10T13:30:00.000Z",
+      "url": "https://www.bls.gov/news.release/archives/cpi_11102026.htm",
+      "actual": 0.4,
+      "us30Day": -0.3013172901187744,
+      "goldDay": -2.0488528090442326,
+      "ymHour": -0.6640610177209405,
+      "goldHour": -0.6606150902808361,
+      "prior": 0.6,
+      "priorMean": 0.3666666666666667
+    },
+    {
+      "type": "PPI",
+      "date": "2026-11-13T13:30:00.000Z",
+      "url": "https://www.bls.gov/news.release/archives/ppi_11132026.htm",
+      "actual": 0.3,
+      "us30Day": 0.0964889970948013,
+      "goldDay": 0.025738037923273005,
+      "ymHour": 0.21527089842261482,
+      "goldHour": -0.2054917623314223,
+      "prior": 1.3,
+      "priorMean": 0.46666666666666673
+    },
+    {
+      "type": "NFP",
+      "date": "2026-12-04T13:30:00.000Z",
+      "url": "https://www.bls.gov/news.release/archives/empsit_12042026.htm",
+      "actual": -6,
+      "us30Day": -0.7742499155668492,
+      "goldDay": 0.3288378584822116,
+      "ymHour": 0.02924375645798616,
+      "goldHour": 1.658494072542216,
+      "prior": 165,
+      "priorMean": 118.66666666666667
+    },
+    {
+      "type": "CPI",
+      "date": "2026-12-10T13:30:00.000Z",
+      "url": "https://www.bls.gov/news.release/archives/cpi_12102026.htm",
+      "actual": -0.1,
+      "us30Day": -3.1271837122361146,
+      "goldDay": -1.4729864611701893,
+      "ymHour": -0.5019642077695341,
+      "goldHour": 0.17634877835226437,
+      "prior": 0.4,
+      "priorMean": 0.4666666666666666
+    },
+    {
+      "type": "PPI",
+      "date": "2026-12-15T13:30:00.000Z",
+      "url": "https://www.bls.gov/news.release/archives/ppi_12152026.htm",
+      "actual": -0.1,
+      "us30Day": -1.6207141093848687,
+      "goldDay": 1.3145056026751645,
+      "ymHour": -0.2721530556288987,
+      "goldHour": -0.8397222060294363,
+      "prior": 0.3,
+      "priorMean": 0.5666666666666668
+    }
+  ],
+  "historyAt": 1797680563007,
+  "upcoming": [
+    {
+      "type": "NFP",
+      "date": "2027-01-08T13:30:00.000Z"
+    },
+    {
+      "type": "CPI",
+      "date": "2027-01-13T13:30:00.000Z"
+    },
+    {
+      "type": "PPI",
+      "date": "2027-01-14T13:30:00.000Z"
+    },
+    {
+      "type": "NFP",
+      "date": "2027-02-05T13:30:00.000Z"
+    },
+    {
+      "type": "CPI",
+      "date": "2027-02-11T13:30:00.000Z"
+    },
+    {
+      "type": "PPI",
+      "date": "2027-02-12T13:30:00.000Z"
+    },
+    {
+      "type": "NFP",
+      "date": "2027-03-05T13:30:00.000Z"
+    },
+    {
+      "type": "CPI",
+      "date": "2027-03-10T13:30:00.000Z"
+    },
+    {
+      "type": "PPI",
+      "date": "2027-03-12T13:30:00.000Z"
+    },
+    {
+      "type": "NFP",
+      "date": "2027-04-02T12:30:00.000Z"
+    },
+    {
+      "type": "CPI",
+      "date": "2027-04-13T12:30:00.000Z"
+    },
+    {
+      "type": "PPI",
+      "date": "2027-04-14T12:30:00.000Z"
+    },
+    {
+      "type": "NFP",
+      "date": "2027-05-07T12:30:00.000Z"
+    },
+    {
+      "type": "CPI",
+      "date": "2027-05-12T12:30:00.000Z"
+    },
+    {
+      "type": "PPI",
+      "date": "2027-05-13T12:30:00.000Z"
+    },
+    {
+      "type": "NFP",
+      "date": "2027-06-04T12:30:00.000Z"
+    },
+    {
+      "type": "CPI",
+      "date": "2027-06-10T12:30:00.000Z"
+    },
+    {
+      "type": "PPI",
+      "date": "2027-06-11T12:30:00.000Z"
+    },
+    {
+      "type": "NFP",
+      "date": "2027-07-02T12:30:00.000Z"
+    },
+    {
+      "type": "CPI",
+      "date": "2027-07-14T12:30:00.000Z"
+    },
+    {
+      "type": "PPI",
+      "date": "2027-07-15T12:30:00.000Z"
+    },
+    {
+      "type": "NFP",
+      "date": "2027-08-06T12:30:00.000Z"
+    },
+    {
+      "type": "PPI",
+      "date": "2027-08-10T12:30:00.000Z"
+    },
+    {
+      "type": "CPI",
+      "date": "2027-08-11T12:30:00.000Z"
+    },
+    {
+      "type": "NFP",
+      "date": "2027-09-03T12:30:00.000Z"
+    },
+    {
+      "type": "PPI",
+      "date": "2027-09-10T12:30:00.000Z"
+    },
+    {
+      "type": "CPI",
+      "date": "2027-09-14T12:30:00.000Z"
+    },
+    {
+      "type": "NFP",
+      "date": "2027-10-08T12:30:00.000Z"
+    },
+    {
+      "type": "CPI",
+      "date": "2027-10-14T12:30:00.000Z"
+    },
+    {
+      "type": "PPI",
+      "date": "2027-10-15T12:30:00.000Z"
+    },
+    {
+      "type": "NFP",
+      "date": "2027-11-05T12:30:00.000Z"
+    },
+    {
+      "type": "CPI",
+      "date": "2027-11-10T13:30:00.000Z"
+    },
+    {
+      "type": "PPI",
+      "date": "2027-11-12T13:30:00.000Z"
+    },
+    {
+      "type": "NFP",
+      "date": "2027-12-03T13:30:00.000Z"
+    },
+    {
+      "type": "CPI",
+      "date": "2027-12-10T13:30:00.000Z"
+    },
+    {
+      "type": "PPI",
+      "date": "2027-12-15T13:30:00.000Z"
+    }
+  ]
+}

@@ -25,3 +25,15 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--border);
 .newstitle,.newsrow strong{font-size:15px;font-weight:650;line-height:1.4}
 .newsmore{justify-self:start}
 @media(max-width:680px){.topbar nav{height:auto;min-height:34px;flex-wrap:wrap;gap:8px 15px}.nav{padding:6px 0}.newsbias{grid-template-columns:1fr}}
+.macro-picker{margin:0 0 16px}
+.macro-pressure{margin:14px 0 10px;color:var(--muted);font-size:12px}
+.macro-pressure strong{color:var(--text);font-size:15px}
+.macro-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.macro-cards .researchitem p{margin-top:5px}
+.macro-details{border-top:1px solid var(--border);margin-top:18px;padding-top:14px}
+.macro-details summary{cursor:pointer;font-weight:650;font-size:15px;margin-bottom:10px}
+.macro-details .tablewrap{margin-top:10px}
+.macro-details .dowtable th:first-child,.macro-details .dowtable td:first-child{white-space:normal;min-width:130px}
+.macro-extra{margin-top:14px}
+.macro-extra .links{margin-top:6px}
+@media(max-width:560px){.macro-cards{grid-template-columns:1fr}.macro-picker button{padding:8px 14px}}
