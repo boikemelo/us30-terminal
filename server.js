@@ -27,8 +27,15 @@ async function market(range, instrument) {
   const key = instrument + ':' + range;
   const existing = cache.get(key);
   if (existing && Date.now() - existing.at < 60000) return existing.promise;
-  const promise = Promise.all(symbols.map(async s => {
-    try { return await quote(s, s === (instrument === 'gold' ? 'GC=F' : '^DJI') ? range : '1D'); } catch { return {symbol:s, unavailable:true}; }
+  const marketSymbols=instrument==='bitcoin'?[...symbols,'BTC-USD']:symbols;
+  const main=instrument==='bitcoin'?'BTC-USD':instrument==='gold'?'GC=F':'^DJI';
+  const promise = Promise.all(marketSymbols.map(async s => {
+    try {
+      if(s==='BTC-USD'){
+        try{return await require('./bitcoin').krakenQuote(range);}catch{}
+      }
+      return await quote(s, s === main ? range : '1D');
+    } catch { return {symbol:s, unavailable:true}; }
   })).then(async quotes => {
     let goldDaily = quotes.find(q => q.symbol === 'GC=F');
     if (instrument === 'gold' && range !== '1D') {
@@ -189,9 +196,21 @@ async function goldResearch() {
   researchCache = {at:Date.now(),promise};
   return promise;
 }
-const files = {'/':'index.html','/index.html':'index.html','/style.css':'style.css','/app.js':'app.js','/macro-ui.js':'macro-ui.js'};
+const files = {'/':'index.html','/index.html':'index.html','/style.css':'style.css','/app.js':'app.js','/macro-ui.js':'macro-ui.js','/bitcoin-ui.js':'bitcoin-ui.js'};
 http.createServer(async (req,res) => {
   const url = new URL(req.url,'http://localhost');
+  if (url.pathname === '/api/bitcoin' || url.pathname === '/api/bitcoin-events') {
+    try {
+      const btc=require('./bitcoin');
+      const data=url.pathname==='/api/bitcoin'?await btc.research(dailySnapshot,quote):await btc.events();
+      res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});
+      res.end(JSON.stringify(data));
+    } catch {
+      res.writeHead(503,{'Content-Type':'application/json','Cache-Control':'no-store'});
+      res.end(JSON.stringify({error:'Bitcoin data unavailable'}));
+    }
+    return;
+  }
   if (url.pathname === '/api/macro') {
     try {
       const data=await require('./macro').macroDesk();
@@ -221,7 +240,8 @@ http.createServer(async (req,res) => {
   if (url.pathname === '/api/market') {
     const range = Object.hasOwn(ranges,url.searchParams.get('range')) ? url.searchParams.get('range') : '1D';
     res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});
-    res.end(JSON.stringify(await market(range,url.searchParams.get('instrument') === 'gold' ? 'gold' : 'us30'))); return;
+    const selected=url.searchParams.get('instrument');
+    res.end(JSON.stringify(await market(range,['gold','bitcoin'].includes(selected)?selected:'us30'))); return;
   }
   if (url.pathname === '/api/gold-research') {
     res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});

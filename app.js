@@ -25,6 +25,7 @@ function sample() {
   const now = Date.now(), bases = [43872.64,6082.25,21864.5,43895,17.42,104.38,4.32,71.26,2684.3,438.72,48.25,137.42,231.18];
   const moves = [.72,.61,.88,.75,-3.24,-.26,-.92,1.14,.48,.71,.52,.86,.94];
   const syms = ['^DJI',...specs.map(s=>s[0])];
+  syms.push('BTC-USD');bases.push(48000);moves.push(2.1);
   return syms.map((symbol,j) => {
     const price=bases[j], previous=price/(1+moves[j]/100), points=[];
     for(let i=0;i<84;i++){
@@ -285,14 +286,16 @@ $('newsjump').onclick=()=>$('news').scrollIntoView({behavior:'smooth'});
 $('newstopic').onchange=()=>{newsLimit=20;renderNews();};
 function render(){
   const gold = instrument === 'gold';
-  const q=current.find(x=>x.symbol===(gold?'GC=F':'^DJI')); if(!q||q.unavailable)return;
-  $('overviewtitle').textContent=(gold?'Gold':'US30')+' market overview';
-  $('subtitle').textContent=gold?'Track gold futures, the dollar, yields and the US session outlook.':'Track the Dow, its key market drivers, and the US open outlook.';
-  $('tickericon').textContent=gold?'Au':'D';
-  $('tickername').textContent=gold?'Gold':'US30';
-  $('tickerdesc').textContent=gold?'Gold futures · USD / troy oz':'Dow Jones Industrial Average';
-  $('chart').setAttribute('aria-label',gold?'Gold price chart':'US30 price chart');
-  document.querySelector('.biashead h2').textContent=gold?'Gold US session bias':'US open bias';
+  const btc=instrument==='bitcoin';
+  $('bitcoinresearch').hidden=!btc;
+  const q=current.find(x=>x.symbol===(btc?'BTC-USD':gold?'GC=F':'^DJI')); if(!q||q.unavailable)return;
+  $('overviewtitle').textContent=(btc?'Bitcoin':gold?'Gold':'US30')+' market overview';
+  $('subtitle').textContent=btc?'Track Bitcoin spot, liquidity, leverage and macro drivers around the clock.':gold?'Track gold futures, the dollar, yields and the US session outlook.':'Track the Dow, its key market drivers, and the US open outlook.';
+  $('tickericon').textContent=btc?'₿':gold?'Au':'D';
+  $('tickername').textContent=btc?'Bitcoin':gold?'Gold':'US30';
+  $('tickerdesc').textContent=btc?'BTC / USD · spot':gold?'Gold futures · USD / troy oz':'Dow Jones Industrial Average';
+  $('chart').setAttribute('aria-label',btc?'Bitcoin price chart':gold?'Gold price chart':'US30 price chart');
+  document.querySelector('.biashead h2').textContent=btc?'Bitcoin directional bias':gold?'Gold US session bias':'US open bias';
   const change=(q.price/q.points[0][1]-1)*100;
   $('price').textContent=fmt(q.price);
   $('change').textContent=signed(change)+' · '+range;
@@ -300,7 +303,7 @@ function render(){
   drawChart(q);
   $('status').className='status'+(demo?' demo':'');
   $('status').innerHTML='<i></i> '+(demo?'Demo data':'Delayed feed');
-  $('feedlabel').textContent=demo?'Illustrative prices':gold?'Yahoo Finance · gold futures':'Yahoo Finance · cash index';
+  $('feedlabel').textContent=demo?'Illustrative prices':btc?(q.source||'Yahoo Finance')+' · BTC/USD':gold?'Yahoo Finance · gold futures':'Yahoo Finance · cash index';
   $('updated').textContent=demo?'Sample session':'As of '+localTime(q.time);
   $('drivergrid').innerHTML=specs.map(([s,name,short,role])=>{
     const v=current.find(x=>x.symbol===s);
@@ -308,6 +311,12 @@ function render(){
     const c=pct(v);
     return '<article class="driver"><div class="driverhead"><span class="drivericon">'+short+'</span><div><div class="drivername">'+name+'</div><div class="driversymbol">'+s+'</div></div></div><div class="drivervalue">'+fmt(v.price)+'</div><div class="driverchange '+(c<0?'negative':'')+'">'+signed(c)+'</div>'+spark(v,c>=0)+'<div class="driverrole">'+role+'</div></article>';
   }).join('');
+  if(btc){
+    renderResearch();renderDow();
+    if(typeof renderBitcoinBias==='function')renderBitcoinBias(q,current,demo);
+    else {$('bias').textContent='Loading';$('score').textContent='Bitcoin inputs';}
+    return;
+  }
   let sum=0, weight=0;
   const real = !demo && gold ? research?.macro.find(v=>v.id==='DFII10'&&!v.unavailable && Date.now()-Date.parse(v.date)<7*86400000) : null;
   const inputs = gold ? [['GC=F',1],['DX-Y.NYB',-1],...(real?[]:[['^TNX',-1]]),['^VIX',1]] : specs.map(([s,,,,dir])=>[s,dir]);
@@ -343,7 +352,7 @@ async function load(){
     if(!res.ok)throw Error();
     const data=await res.json();
     if(id!==requestId)return;
-    if(!data.quotes.find(x=>x.symbol===(instrument==='gold'?'GC=F':'^DJI')&&!x.unavailable))throw Error();
+    if(!data.quotes.find(x=>x.symbol===(instrument==='bitcoin'?'BTC-USD':instrument==='gold'?'GC=F':'^DJI')&&!x.unavailable))throw Error();
     current=data.quotes;goldDaily=data.goldDaily;demo=false;
   }catch{
     if(id!==requestId)return;
@@ -426,7 +435,9 @@ const originalMethod = $('methoddialog').querySelector('form').innerHTML.replace
 );
 $('method').onclick=()=>{
   const form=$('methoddialog').querySelector('form');
-  form.innerHTML=instrument==='gold'
+  form.innerHTML=instrument==='bitcoin'
+    ? '<div class="dialoghead"><h2>Bitcoin bias methodology</h2><button class="iconbtn" aria-label="Close">×</button></div><p>The score combines recent BTC momentum, dollar and yield changes, equity risk appetite and perpetual funding. Each available input is capped.</p><p>Funding is treated as a crowding signal. Scores of 60 or above are bullish and 40 or below bearish. At least three inputs are required.</p><p>Signals can reverse quickly. Historical release comparisons appear in Bitcoin research.</p><button class="save">Close</button></form>'
+    : instrument==='gold'
     ? '<div class="dialoghead"><h2>Gold bias methodology</h2><button class="iconbtn" aria-label="Close">×</button></div><p>The score combines daily gold futures momentum with the US dollar, 10 year real yield and VIX. When recent real yield data is unavailable, the nominal 10 year yield is used. A rising dollar or yield reduces the score. Rising gold or VIX increases it.</p><p>Each input is scaled and capped. Scores of 60 or above are bullish and 40 or below are bearish. At least three inputs are required. Weekly positioning and longer term demand are context only.</p><p>These relationships can change. The score is an indicative model and does not predict the US session with certainty.</p><button class="save">Close</button>'
     : originalMethod;
   $('methoddialog').showModal();

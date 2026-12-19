@@ -37,3 +37,4 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--border);
 .macro-extra{margin-top:14px}
 .macro-extra .links{margin-top:6px}
 @media(max-width:560px){.macro-cards{grid-template-columns:1fr}.macro-picker button{padding:8px 14px}}
+.btc-heading{margin-top:24px!important}

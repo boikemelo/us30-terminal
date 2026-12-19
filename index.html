@@ -16,7 +16,7 @@
 <main>
   <section id="overview">
     <div class="intro"><div><div class="eyebrow"><i></i> MARKET DASHBOARD</div><h1 id="overviewtitle">US30 market overview</h1><p class="subtitle" id="subtitle">Track the Dow, its key market drivers, and the US open outlook.</p></div><div class="status" id="status"><i></i> Connecting feed</div></div>
-    <div class="marketpicker" role="group" aria-label="Select market"><button class="selected" data-market="us30">US30</button><button data-market="gold">Gold</button></div>
+    <div class="marketpicker" role="group" aria-label="Select market"><button class="selected" data-market="us30">US30</button><button data-market="gold">Gold</button><button data-market="bitcoin">Bitcoin</button></div>
     <div class="hero">
       <article class="panel chartpanel">
         <div class="panelhead"><div class="sectionlabel"><span class="tickericon" id="tickericon">D</span><div><strong id="tickername">US30</strong><small id="tickerdesc">Dow Jones Industrial Average</small></div></div><div class="ranges" id="ranges" aria-label="Chart timeframe"><button data-range="1m">1 min</button><button data-range="5m">5 min</button><button data-range="15m">15 min</button><button data-range="1h">1 hour</button><button class="selected" data-range="1D">1D</button><button data-range="1W">1W</button><button data-range="1M">1M</button><button data-range="6M">6M</button></div></div>
@@ -95,6 +95,32 @@
       <p class="researchnote">Sources include the Federal Reserve, BLS, EIA and Google News searches. Open each headline to read its source. Coverage is incomplete and headlines may arrive late.</p>
     </div>
   </section>
+  <section id="bitcoinresearch" class="lower" hidden>
+    <div class="sectionheading"><div><div class="eyebrow muted">BITCOIN RESEARCH</div><h2>What drives Bitcoin</h2></div><span id="btc-fresh" class="subtle">Connecting feeds</span></div>
+    <div class="panel researchpanel">
+      <h3>Spot market and liquidity</h3><p>Kraken spot data describes one exchange. Order book depth can change quickly.</p>
+      <div id="btc-spot" class="researchgrid"></div>
+      <h3 class="btc-heading">Derivatives and sentiment</h3><p>Perpetual funding and open interest show leverage conditions. Extreme funding can increase liquidation risk.</p>
+      <div id="btc-derivatives" class="researchgrid"></div>
+      <h3 class="btc-heading">Macro and institutional demand</h3><p>Dollar, rates and equity moves provide risk context. ETF share prices are market proxies and do not measure fund flows.</p>
+      <div id="btc-macro" class="researchgrid"></div>
+      <h3 class="btc-heading">Price structure</h3><div id="btc-levels" class="researchgrid"></div>
+      <h3 class="btc-heading">Bitcoin network</h3><p>Fees reflect demand for block space. Hash rate and difficulty describe mining conditions.</p><div id="btc-network" class="researchgrid"></div>
+      <h3 class="btc-heading">NFP, CPI and PPI reactions</h3><p>Bitcoin futures and spot trade around the clock. Historical spot returns below use the release-containing hour where available. Other news can affect the same window.</p>
+      <div class="tablewrap"><table class="dowtable"><thead><tr><th>Release</th><th>BTC bias</th><th>Matches</th><th>Median</th><th>Window</th></tr></thead><tbody id="btc-events"></tbody></table></div>
+      <details class="macro-details"><summary>Previous Bitcoin reactions</summary><div class="tablewrap"><table class="dowtable"><thead><tr><th>Report</th><th>Date</th><th>Actual</th><th>BTC hour</th><th>BTC day</th></tr></thead><tbody id="btc-history"></tbody></table></div></details>
+      <h3 class="btc-heading">Other drivers to monitor</h3>
+      <div class="guidegrid">
+        <div><strong>Spot ETF flows</strong><p>Net creations and redemptions can change demand. Daily fund flows arrive with a delay.</p><a href="https://farside.co.uk/btc/" target="_blank" rel="noreferrer">Daily ETF flows ↗</a></div>
+        <div><strong>Network activity</strong><p>Fees, hash rate and difficulty describe network demand and mining conditions.</p><a href="https://mempool.space/graphs" target="_blank" rel="noreferrer">Network charts ↗</a></div>
+        <div><strong>Supply and holders</strong><p>Halvings reduce issuance. Exchange balances, long-term holders and realized prices can reveal supply shifts.</p><a href="https://coinmetrics.io/community-network-data/" target="_blank" rel="noreferrer">Network data ↗</a></div>
+        <div><strong>Regulation and liquidity</strong><p>Exchange rules, stablecoin liquidity and custody changes can move demand.</p><a href="https://www.sec.gov/newsroom" target="_blank" rel="noreferrer">SEC news ↗</a></div>
+        <div><strong>Liquidations and options</strong><p>Leverage unwinds and options expiry can amplify volatility. Exchange data covers different markets.</p><a href="https://www.deribit.com/" target="_blank" rel="noreferrer">Options market ↗</a></div>
+        <div><strong>Policy and risk</strong><p>Watch real yields, central bank decisions and dollar strength alongside equity risk appetite.</p><a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noreferrer">Fed calendar ↗</a></div>
+      </div>
+      <p class="researchnote">Sources include Kraken, Yahoo Finance and Alternative.me. Missing feeds are marked unavailable. Manual research links are outside the score.</p>
+    </div>
+  </section>
   <section id="goldresearch" class="lower" hidden>
     <div class="sectionheading"><div><div class="eyebrow muted">GOLD RESEARCH</div><h2>What drives gold</h2></div><span class="subtle">Market data and published reports</span></div>
     <div class="researchpanel panel">
@@ -167,4 +193,5 @@
 <dialog id="methoddialog"><form method="dialog"><div class="dialoghead"><h2>Bias methodology</h2><button class="iconbtn" aria-label="Close">×</button></div><p>The score combines daily percentage moves in S&amp;P, Nasdaq and Dow futures, VIX, the dollar and the US 10 year yield. Futures contribute positively; rising VIX, dollar and yields contribute negatively. Each input is capped and equally weighted after scaling.</p><p>Scores of 60 or above are bullish; 40 or below are bearish. Other scores are neutral. At least three inputs are required. Oil and gold are context only.</p><p>This is a current heuristic, not a forecast probability. Relationships can change, especially around economic releases. Check timestamps and the US session calendar.</p><button class="save">Close</button></form></dialog>
 <script src="/app.js"></script>
 <script src="/macro-ui.js"></script>
+<script src="/bitcoin-ui.js"></script>
 </body></html>

@@ -256,4 +256,4 @@ async function macroDesk(){
   cached={at:Date.now(),promise};
   try{return await promise;}catch(e){cached=null;throw e;}
 }
-module.exports={indicators,schedule,releaseActual,reactions,addPrior,macroDesk};
+module.exports={indicators,schedule,releaseActual,reactions,addPrior,macroDesk,chart,hourlyReaction};
