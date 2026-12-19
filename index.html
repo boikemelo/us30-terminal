@@ -10,7 +10,15 @@
 <body>
 <header class="topbar">
   <div class="brand"><div class="brandmark"><svg viewBox="0 0 32 32" fill="none"><path d="M5 22l7-8 5 4 10-12" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 6h7v7" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div>US30<span> / </span>Terminal<small>MARKET INTELLIGENCE</small></div></div>
-  <nav aria-label="Main navigation"><button class="nav active" data-target="overview">Overview</button><button class="nav" data-target="drivers">Market drivers</button><button class="nav" data-target="calendar">Economic calendar</button><button class="nav" data-target="macro">NFP / CPI / PPI</button><button class="nav" data-target="news">Headlines</button><button class="nav" data-target="session">US session</button></nav>
+  <nav aria-label="Dashboard sections">
+    <button class="nav active" data-target="overview" data-step="01">Overview</button>
+    <button class="nav" data-target="drivers" data-step="02">Market drivers</button>
+    <button class="nav" id="researchnav" data-target="dowresearch" data-step="03">Market research</button>
+    <button class="nav" data-target="macro" data-step="04">NFP / CPI / PPI</button>
+    <button class="nav" data-target="calendar" data-step="05">Calendar</button>
+    <button class="nav" data-target="news" data-step="06">Headlines</button>
+    <button class="nav" data-target="session" data-step="07">US session</button>
+  </nav>
   <div class="topright"><span class="clockicon">◷</span><span id="clock">--:--:--</span><button id="settings" class="iconbtn" aria-label="Settings" title="Settings">⚙</button></div>
 </header>
 <main>
@@ -36,89 +44,36 @@
       </article>
     </div>
   </section>
-  <section id="calendar" class="lower">
-    <div class="sectionheading"><div><div class="eyebrow muted">MACRO EVENTS</div><h2>Economic calendar</h2></div><span class="subtle" id="calendarfresh">Connecting feed</span></div>
-    <div class="panel researchpanel">
-      <div class="calendarfilters">
-        <label>Region <select id="calendarregion"><option value="USD">United States</option><option value="all">All currencies</option><option value="EUR">Euro area</option><option value="GBP">United Kingdom</option><option value="JPY">Japan</option><option value="CNY">China</option></select></label>
-        <label>Impact <select id="calendarimpact"><option value="all">All impacts</option><option value="High">High</option><option value="Medium">Medium</option><option value="Low">Low</option></select></label>
-        <label>Period <select id="calendarperiod"><option value="upcoming">Upcoming this week</option><option value="week">Full week</option><option value="today">Today</option></select></label>
-        <button id="calendarrefresh">Refresh</button>
-      </div>
-      <div class="tablewrap"><table class="dowtable calendartable"><thead><tr><th>Local time</th><th>Currency</th><th>Event</th><th>Impact</th><th>Forecast</th><th>Previous</th><th>Actual</th></tr></thead><tbody id="calendarrows"></tbody></table></div>
-      <p class="researchnote">Source <a href="https://www.forexfactory.com/calendar" target="_blank" rel="noreferrer">Forex Factory calendar ↗</a>. Times use your selected time zone. Forecasts and actuals appear when supplied by the feed. Check official releases at <a href="https://www.bls.gov/schedule/" target="_blank" rel="noreferrer">BLS</a>, <a href="https://www.bea.gov/news/schedule" target="_blank" rel="noreferrer">BEA</a> and the <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noreferrer">Federal Reserve</a>.</p>
+  <section id="drivers" class="lower"><div class="sectionheading"><div><div class="eyebrow muted">CROSS MARKET SIGNALS</div><h2>Market drivers</h2></div><span class="subtle">Key inputs to the outlook</span></div><div class="drivergrid" id="drivergrid"></div></section>
+  <section id="dowresearch" class="lower">
+    <div class="sectionheading"><div><div class="eyebrow muted">DOW RESEARCH</div><h2>What drives US30</h2></div><span class="subtle">Market data and research</span></div>
+    <div class="researchpanel panel">
+      <h3>Dow constituents</h3><p>The Dow is price weighted. Higher priced shares have more influence on the index. Estimated contributions use the change in each share price and the prior index level.</p>
+      <div id="dowbreadth" class="researchgrid"><span>Loading constituent data…</span></div>
+      <div class="tabletools"><button id="sortdow">Sort by absolute impact</button><button id="showdow">Show all 30</button></div>
+      <div class="tablewrap"><table class="dowtable"><thead><tr><th>Stock</th><th>Price</th><th>Change</th><th>Weight*</th><th>Est. points*</th></tr></thead><tbody id="dowrows"></tbody></table></div>
+      <p class="researchnote">* Estimates use previous closing prices and require all 30 quotes. Corporate actions and feed timing can affect the result. Constituents follow the December 2026 DIA snapshot. <a href="https://www.ssga.com/us/en/intermediary/etfs/state-street-spdr-dow-jones-industrial-average-etf-trust-dia" target="_blank" rel="noreferrer">DIA holdings ↗</a></p>
     </div>
-  </section>
-  <section id="macro" class="lower">
-    <div class="sectionheading"><div><div class="eyebrow muted">US ECONOMIC RELEASES</div><h2>NFP, CPI and PPI outlook</h2></div><span class="subtle" id="macro-fresh">Connecting BLS data</span></div>
-    <div class="panel researchpanel">
-      <div class="marketpicker macro-picker" role="group" aria-label="Select economic release"><button class="selected" data-macro="NFP">NFP</button><button data-macro="CPI">CPI</button><button data-macro="PPI">PPI</button></div>
-      <h3 id="macro-title">Nonfarm payrolls</h3>
-      <p id="macro-next">Checking the official release schedule.</p>
-      <div id="macro-pressure" class="macro-pressure"></div>
-      <div id="macro-bias" class="macro-cards"></div>
-      <p id="macro-scenario" class="researchnote"></p>
-      <details class="macro-details" open><summary>What feeds this release</summary>
-        <p>Latest published indicators compared with their preceding three-month average. Each group has equal weight. Scores use the previous 12 months of variability.</p>
-        <div class="tablewrap"><table class="dowtable"><thead><tr><th>Indicator</th><th>Month</th><th>Latest</th><th>Prior 3 avg</th><th>Pressure</th></tr></thead><tbody id="macro-inputs"></tbody></table></div>
-        <div id="macro-extra" class="macro-extra"></div>
-      </details>
-      <details class="macro-details" open><summary>Previous releases and market reactions</summary>
-        <p>Headline first-release values and observed price changes. A release-hour futures bar can include trading before the announcement. Daily changes include other market news.</p>
-        <div class="tablewrap"><table class="dowtable"><thead><tr><th>Release</th><th>Actual</th><th>Prior 3 avg</th><th>US30 hour</th><th>Gold hour</th><th>Dow day</th><th>Gold day</th></tr></thead><tbody id="macro-history"></tbody></table></div>
-      </details>
-      <details class="macro-details"><summary>How the bias works</summary>
-        <p>Indicator momentum is a proxy for release pressure, not a consensus forecast. Firm or soft readings are matched to past releases above or below their preceding three-release average. The model uses the median return and share of positive returns from matching events. It requires at least three observations and 60% agreement for a directional label. Hourly futures are preferred, with daily Dow and gold prices as a fallback.</p>
-        <p>Historical associations are not causal. Revisions, expectations, policy signals and concurrent news can reverse the reaction. These labels are not probabilities or trading advice.</p>
-      </details>
-    </div>
-  </section>
-  <section id="news" class="lower">
-    <div class="sectionheading"><div><div class="eyebrow muted">NEWS AND DIRECTION</div><h2>Market headlines</h2></div><span class="subtle" id="newsfresh">Connecting news feeds</span></div>
-    <div class="panel researchpanel">
-      <div class="newscontrols"><p>Policy, inflation, jobs, rates, energy, equities and global risk. Headlines are checked every five minutes.</p><button id="newsrefresh">Refresh news</button></div>
-      <div class="researchgrid newsbias">
-        <div class="researchitem"><strong>US30 news tilt</strong><b id="newsus">Waiting</b><small id="newsusdetail">Reviewing reported signals</small></div>
-        <div class="researchitem"><strong>Gold news tilt</strong><b id="newsgold">Waiting</b><small id="newsgolddetail">Reviewing reported signals</small></div>
-      </div>
-      <p class="researchnote">News tilts use a small set of explicit headline signals from the last 24 hours. Mixed or unclear reports remain neutral. Compare with the market bias above and check prices before acting.</p>
-    </div>
-    <div class="panel researchpanel">
-      <h3>Upcoming high-impact events</h3><p>Possible reactions depend on the result versus expectations.</p>
-      <div id="newsevents" class="newslist"><p>Waiting for calendar data.</p></div>
-    </div>
-    <div class="panel researchpanel">
-      <div class="newscontrols"><h3>Latest relevant headlines</h3>
-        <label>Topic <select id="newstopic"><option value="all">All topics</option><option>Central banks</option><option>Inflation</option><option>Jobs</option><option>Growth</option><option>Rates and dollar</option><option>Global risk</option><option>Energy</option><option>Gold demand</option><option>Equities</option><option>Market risk</option></select></label>
-      </div>
-      <div id="newsitems" class="newslist"><p>Loading headlines.</p></div>
-      <p class="researchnote">Sources include the Federal Reserve, BLS, EIA and Google News searches. Open each headline to read its source. Coverage is incomplete and headlines may arrive late.</p>
-    </div>
-  </section>
-  <section id="bitcoinresearch" class="lower" hidden>
-    <div class="sectionheading"><div><div class="eyebrow muted">BITCOIN RESEARCH</div><h2>What drives Bitcoin</h2></div><span id="btc-fresh" class="subtle">Connecting feeds</span></div>
-    <div class="panel researchpanel">
-      <h3>Spot market and liquidity</h3><p>Kraken spot data describes one exchange. Order book depth can change quickly.</p>
-      <div id="btc-spot" class="researchgrid"></div>
-      <h3 class="btc-heading">Derivatives and sentiment</h3><p>Perpetual funding and open interest show leverage conditions. Extreme funding can increase liquidation risk.</p>
-      <div id="btc-derivatives" class="researchgrid"></div>
-      <h3 class="btc-heading">Macro and institutional demand</h3><p>Dollar, rates and equity moves provide risk context. ETF share prices are market proxies and do not measure fund flows.</p>
-      <div id="btc-macro" class="researchgrid"></div>
-      <h3 class="btc-heading">Price structure</h3><div id="btc-levels" class="researchgrid"></div>
-      <h3 class="btc-heading">Bitcoin network</h3><p>Fees reflect demand for block space. Hash rate and difficulty describe mining conditions.</p><div id="btc-network" class="researchgrid"></div>
-      <h3 class="btc-heading">NFP, CPI and PPI reactions</h3><p>Bitcoin futures and spot trade around the clock. Historical spot returns below use the release-containing hour where available. Other news can affect the same window.</p>
-      <div class="tablewrap"><table class="dowtable"><thead><tr><th>Release</th><th>BTC bias</th><th>Matches</th><th>Median</th><th>Window</th></tr></thead><tbody id="btc-events"></tbody></table></div>
-      <details class="macro-details"><summary>Previous Bitcoin reactions</summary><div class="tablewrap"><table class="dowtable"><thead><tr><th>Report</th><th>Date</th><th>Actual</th><th>BTC hour</th><th>BTC day</th></tr></thead><tbody id="btc-history"></tbody></table></div></details>
-      <h3 class="btc-heading">Other drivers to monitor</h3>
+    <div class="researchpanel panel"><h3>Market breadth and futures positioning</h3><p>Compare participation across the Dow with broader US equity funds. Futures positioning is a delayed CFTC report.</p><div id="dowposition" class="researchgrid"></div></div>
+    <div class="researchpanel panel"><h3>Sector performance</h3><p>Daily ETF price changes show which sectors are leading or lagging.</p><div id="dowsectors" class="researchgrid"></div></div>
+    <div class="researchpanel panel"><h3>Rates, credit and economic conditions</h3><p>Yield curves, credit spreads and financial conditions help frame equity risk. Published data have their own release dates.</p><div id="dowmacro" class="researchgrid"></div></div>
+    <div class="researchpanel panel"><h3>Technical levels</h3><p>Observed closing ranges and moving averages for the selected chart interval.</p><div id="dowlevels" class="researchgrid"></div></div>
+    <div class="researchpanel panel"><h3>US30 driver guide</h3><p>Use these sources to follow events and forces that can move the Dow.</p>
       <div class="guidegrid">
-        <div><strong>Spot ETF flows</strong><p>Net creations and redemptions can change demand. Daily fund flows arrive with a delay.</p><a href="https://farside.co.uk/btc/" target="_blank" rel="noreferrer">Daily ETF flows ↗</a></div>
-        <div><strong>Network activity</strong><p>Fees, hash rate and difficulty describe network demand and mining conditions.</p><a href="https://mempool.space/graphs" target="_blank" rel="noreferrer">Network charts ↗</a></div>
-        <div><strong>Supply and holders</strong><p>Halvings reduce issuance. Exchange balances, long-term holders and realized prices can reveal supply shifts.</p><a href="https://coinmetrics.io/community-network-data/" target="_blank" rel="noreferrer">Network data ↗</a></div>
-        <div><strong>Regulation and liquidity</strong><p>Exchange rules, stablecoin liquidity and custody changes can move demand.</p><a href="https://www.sec.gov/newsroom" target="_blank" rel="noreferrer">SEC news ↗</a></div>
-        <div><strong>Liquidations and options</strong><p>Leverage unwinds and options expiry can amplify volatility. Exchange data covers different markets.</p><a href="https://www.deribit.com/" target="_blank" rel="noreferrer">Options market ↗</a></div>
-        <div><strong>Policy and risk</strong><p>Watch real yields, central bank decisions and dollar strength alongside equity risk appetite.</p><a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noreferrer">Fed calendar ↗</a></div>
+        <div><strong>Dow futures</strong><p>YM trades beyond cash hours and can indicate the overnight direction. Futures can differ from the cash index.</p><a href="https://www.cmegroup.com/markets/equities/dow-jones/e-mini-dow/overview" target="_blank" rel="noreferrer">CME E-mini Dow ↗</a></div>
+        <div><strong>Company earnings</strong><p>Results, guidance and buybacks can move individual Dow stocks. High priced shares have greater index influence.</p><a href="https://finance.yahoo.com/calendar/earnings/" target="_blank" rel="noreferrer">Earnings calendar ↗</a></div>
+        <div><strong>Federal Reserve</strong><p>Policy decisions and speeches change rate expectations and equity valuations.</p><a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noreferrer">FOMC calendar ↗</a></div>
+        <div><strong>Inflation and jobs</strong><p>CPI, payrolls and wages can shift expectations for growth and rates.</p><a href="https://www.bls.gov/schedule/" target="_blank" rel="noreferrer">BLS releases ↗</a></div>
+        <div><strong>Growth and spending</strong><p>GDP, PCE inflation and consumer spending influence earnings expectations.</p><a href="https://www.bea.gov/news/schedule" target="_blank" rel="noreferrer">BEA releases ↗</a></div>
+        <div><strong>Bond yields and credit</strong><p>Higher discount rates or widening credit spreads can pressure equities, depending on growth.</p><a href="https://fred.stlouisfed.org/series/BAMLH0A0HYM2" target="_blank" rel="noreferrer">High yield spreads ↗</a></div>
+        <div><strong>Dollar and commodities</strong><p>Currency moves affect overseas earnings. Oil can influence energy shares and inflation expectations.</p></div>
+        <div><strong>Risk and volatility</strong><p>VIX, geopolitical shocks and liquidity stress can alter risk appetite rapidly.</p></div>
+        <div><strong>Market breadth</strong><p>Advancing versus declining stocks and equal weight funds help show whether a rally is broad.</p></div>
+        <div><strong>Sector rotation</strong><p>Financials, industrials, technology and other sectors respond differently to rates and growth.</p></div>
+        <div><strong>Options and rebalancing</strong><p>Expiry, index changes and closing auctions can increase trading volume. Effects vary by session.</p><a href="https://www.nyse.com/trade/hours-calendars" target="_blank" rel="noreferrer">NYSE calendar ↗</a></div>
+        <div><strong>Futures positioning</strong><p>CFTC reports show how leveraged funds are positioned in E-mini Dow futures. Reports describe earlier positions.</p><a href="https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm" target="_blank" rel="noreferrer">CFTC reports ↗</a></div>
       </div>
-      <p class="researchnote">Sources include Kraken, Yahoo Finance and Alternative.me. Missing feeds are marked unavailable. Manual research links are outside the score.</p>
+      <p class="researchnote">Index calculation and weighting follow the <a href="https://www.spglobal.com/spdji/en/methodology/article/dow-jones-averages-methodology/" target="_blank" rel="noreferrer">S&P Dow Jones methodology ↗</a>.</p>
     </div>
   </section>
   <section id="goldresearch" class="lower" hidden>
@@ -154,38 +109,91 @@
       <p class="researchnote">Framework informed by the <a href="https://www.gold.org/goldhub/tools/gold-return-attribution-model" target="_blank" rel="noreferrer">World Gold Council attribution model</a>. Relationships vary over time.</p>
     </div>
   </section>
-  <section id="dowresearch" class="lower">
-    <div class="sectionheading"><div><div class="eyebrow muted">DOW RESEARCH</div><h2>What drives US30</h2></div><span class="subtle">Market data and research</span></div>
-    <div class="researchpanel panel">
-      <h3>Dow constituents</h3><p>The Dow is price weighted. Higher priced shares have more influence on the index. Estimated contributions use the change in each share price and the prior index level.</p>
-      <div id="dowbreadth" class="researchgrid"><span>Loading constituent data…</span></div>
-      <div class="tabletools"><button id="sortdow">Sort by absolute impact</button><button id="showdow">Show all 30</button></div>
-      <div class="tablewrap"><table class="dowtable"><thead><tr><th>Stock</th><th>Price</th><th>Change</th><th>Weight*</th><th>Est. points*</th></tr></thead><tbody id="dowrows"></tbody></table></div>
-      <p class="researchnote">* Estimates use previous closing prices and require all 30 quotes. Corporate actions and feed timing can affect the result. Constituents follow the December 2026 DIA snapshot. <a href="https://www.ssga.com/us/en/intermediary/etfs/state-street-spdr-dow-jones-industrial-average-etf-trust-dia" target="_blank" rel="noreferrer">DIA holdings ↗</a></p>
-    </div>
-    <div class="researchpanel panel"><h3>Market breadth and futures positioning</h3><p>Compare participation across the Dow with broader US equity funds. Futures positioning is a delayed CFTC report.</p><div id="dowposition" class="researchgrid"></div></div>
-    <div class="researchpanel panel"><h3>Sector performance</h3><p>Daily ETF price changes show which sectors are leading or lagging.</p><div id="dowsectors" class="researchgrid"></div></div>
-    <div class="researchpanel panel"><h3>Rates, credit and economic conditions</h3><p>Yield curves, credit spreads and financial conditions help frame equity risk. Published data have their own release dates.</p><div id="dowmacro" class="researchgrid"></div></div>
-    <div class="researchpanel panel"><h3>Technical levels</h3><p>Observed closing ranges and moving averages for the selected chart interval.</p><div id="dowlevels" class="researchgrid"></div></div>
-    <div class="researchpanel panel"><h3>US30 driver guide</h3><p>Use these sources to follow events and forces that can move the Dow.</p>
+  <section id="bitcoinresearch" class="lower" hidden>
+    <div class="sectionheading"><div><div class="eyebrow muted">BITCOIN RESEARCH</div><h2>What drives Bitcoin</h2></div><span id="btc-fresh" class="subtle">Connecting feeds</span></div>
+    <div class="panel researchpanel">
+      <h3>Spot market and liquidity</h3><p>Kraken spot data describes one exchange. Order book depth can change quickly.</p>
+      <div id="btc-spot" class="researchgrid"></div>
+      <h3 class="btc-heading">Derivatives and sentiment</h3><p>Perpetual funding and open interest show leverage conditions. Extreme funding can increase liquidation risk.</p>
+      <div id="btc-derivatives" class="researchgrid"></div>
+      <h3 class="btc-heading">Macro and institutional demand</h3><p>Dollar, rates and equity moves provide risk context. ETF share prices are market proxies and do not measure fund flows.</p>
+      <div id="btc-macro" class="researchgrid"></div>
+      <h3 class="btc-heading">Price structure</h3><div id="btc-levels" class="researchgrid"></div>
+      <h3 class="btc-heading">Bitcoin network</h3><p>Fees reflect demand for block space. Hash rate and difficulty describe mining conditions.</p><div id="btc-network" class="researchgrid"></div>
+      <h3 class="btc-heading">NFP, CPI and PPI reactions</h3><p>Bitcoin futures and spot trade around the clock. Historical spot returns below use the release-containing hour where available. Other news can affect the same window.</p>
+      <div class="tablewrap"><table class="dowtable"><thead><tr><th>Release</th><th>BTC bias</th><th>Matches</th><th>Median</th><th>Window</th></tr></thead><tbody id="btc-events"></tbody></table></div>
+      <details class="macro-details"><summary>Previous Bitcoin reactions</summary><div class="tablewrap"><table class="dowtable"><thead><tr><th>Report</th><th>Date</th><th>Actual</th><th>BTC hour</th><th>BTC day</th></tr></thead><tbody id="btc-history"></tbody></table></div></details>
+      <h3 class="btc-heading">Other drivers to monitor</h3>
       <div class="guidegrid">
-        <div><strong>Dow futures</strong><p>YM trades beyond cash hours and can indicate the overnight direction. Futures can differ from the cash index.</p><a href="https://www.cmegroup.com/markets/equities/dow-jones/e-mini-dow/overview" target="_blank" rel="noreferrer">CME E-mini Dow ↗</a></div>
-        <div><strong>Company earnings</strong><p>Results, guidance and buybacks can move individual Dow stocks. High priced shares have greater index influence.</p><a href="https://finance.yahoo.com/calendar/earnings/" target="_blank" rel="noreferrer">Earnings calendar ↗</a></div>
-        <div><strong>Federal Reserve</strong><p>Policy decisions and speeches change rate expectations and equity valuations.</p><a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noreferrer">FOMC calendar ↗</a></div>
-        <div><strong>Inflation and jobs</strong><p>CPI, payrolls and wages can shift expectations for growth and rates.</p><a href="https://www.bls.gov/schedule/" target="_blank" rel="noreferrer">BLS releases ↗</a></div>
-        <div><strong>Growth and spending</strong><p>GDP, PCE inflation and consumer spending influence earnings expectations.</p><a href="https://www.bea.gov/news/schedule" target="_blank" rel="noreferrer">BEA releases ↗</a></div>
-        <div><strong>Bond yields and credit</strong><p>Higher discount rates or widening credit spreads can pressure equities, depending on growth.</p><a href="https://fred.stlouisfed.org/series/BAMLH0A0HYM2" target="_blank" rel="noreferrer">High yield spreads ↗</a></div>
-        <div><strong>Dollar and commodities</strong><p>Currency moves affect overseas earnings. Oil can influence energy shares and inflation expectations.</p></div>
-        <div><strong>Risk and volatility</strong><p>VIX, geopolitical shocks and liquidity stress can alter risk appetite rapidly.</p></div>
-        <div><strong>Market breadth</strong><p>Advancing versus declining stocks and equal weight funds help show whether a rally is broad.</p></div>
-        <div><strong>Sector rotation</strong><p>Financials, industrials, technology and other sectors respond differently to rates and growth.</p></div>
-        <div><strong>Options and rebalancing</strong><p>Expiry, index changes and closing auctions can increase trading volume. Effects vary by session.</p><a href="https://www.nyse.com/trade/hours-calendars" target="_blank" rel="noreferrer">NYSE calendar ↗</a></div>
-        <div><strong>Futures positioning</strong><p>CFTC reports show how leveraged funds are positioned in E-mini Dow futures. Reports describe earlier positions.</p><a href="https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm" target="_blank" rel="noreferrer">CFTC reports ↗</a></div>
+        <div><strong>Spot ETF flows</strong><p>Net creations and redemptions can change demand. Daily fund flows arrive with a delay.</p><a href="https://farside.co.uk/btc/" target="_blank" rel="noreferrer">Daily ETF flows ↗</a></div>
+        <div><strong>Network activity</strong><p>Fees, hash rate and difficulty describe network demand and mining conditions.</p><a href="https://mempool.space/graphs" target="_blank" rel="noreferrer">Network charts ↗</a></div>
+        <div><strong>Supply and holders</strong><p>Halvings reduce issuance. Exchange balances, long-term holders and realized prices can reveal supply shifts.</p><a href="https://coinmetrics.io/community-network-data/" target="_blank" rel="noreferrer">Network data ↗</a></div>
+        <div><strong>Regulation and liquidity</strong><p>Exchange rules, stablecoin liquidity and custody changes can move demand.</p><a href="https://www.sec.gov/newsroom" target="_blank" rel="noreferrer">SEC news ↗</a></div>
+        <div><strong>Liquidations and options</strong><p>Leverage unwinds and options expiry can amplify volatility. Exchange data covers different markets.</p><a href="https://www.deribit.com/" target="_blank" rel="noreferrer">Options market ↗</a></div>
+        <div><strong>Policy and risk</strong><p>Watch real yields, central bank decisions and dollar strength alongside equity risk appetite.</p><a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noreferrer">Fed calendar ↗</a></div>
       </div>
-      <p class="researchnote">Index calculation and weighting follow the <a href="https://www.spglobal.com/spdji/en/methodology/article/dow-jones-averages-methodology/" target="_blank" rel="noreferrer">S&P Dow Jones methodology ↗</a>.</p>
+      <p class="researchnote">Sources include Kraken, Yahoo Finance and Alternative.me. Missing feeds are marked unavailable. Manual research links are outside the score.</p>
     </div>
   </section>
-  <section id="drivers" class="lower"><div class="sectionheading"><div><div class="eyebrow muted">CROSS MARKET SIGNALS</div><h2>Market drivers</h2></div><span class="subtle">Key inputs to the outlook</span></div><div class="drivergrid" id="drivergrid"></div></section>
+  <section id="macro" class="lower">
+    <div class="sectionheading"><div><div class="eyebrow muted">US ECONOMIC RELEASES</div><h2>NFP, CPI and PPI outlook</h2></div><span class="subtle" id="macro-fresh">Connecting BLS data</span></div>
+    <div class="panel researchpanel">
+      <div class="marketpicker macro-picker" role="group" aria-label="Select economic release"><button class="selected" data-macro="NFP">NFP</button><button data-macro="CPI">CPI</button><button data-macro="PPI">PPI</button></div>
+      <h3 id="macro-title">Nonfarm payrolls</h3>
+      <p id="macro-next">Checking the official release schedule.</p>
+      <div id="macro-pressure" class="macro-pressure"></div>
+      <div id="macro-bias" class="macro-cards"></div>
+      <p id="macro-scenario" class="researchnote"></p>
+      <details class="macro-details" open><summary>What feeds this release</summary>
+        <p>Latest published indicators compared with their preceding three-month average. Each group has equal weight. Scores use the previous 12 months of variability.</p>
+        <div class="tablewrap"><table class="dowtable"><thead><tr><th>Indicator</th><th>Month</th><th>Latest</th><th>Prior 3 avg</th><th>Pressure</th></tr></thead><tbody id="macro-inputs"></tbody></table></div>
+        <div id="macro-extra" class="macro-extra"></div>
+      </details>
+      <details class="macro-details" open><summary>Previous releases and market reactions</summary>
+        <p>Headline first-release values and observed price changes. A release-hour futures bar can include trading before the announcement. Daily changes include other market news.</p>
+        <div class="tablewrap"><table class="dowtable"><thead><tr><th>Release</th><th>Actual</th><th>Prior 3 avg</th><th>US30 hour</th><th>Gold hour</th><th>Dow day</th><th>Gold day</th></tr></thead><tbody id="macro-history"></tbody></table></div>
+      </details>
+      <details class="macro-details"><summary>How the bias works</summary>
+        <p>Indicator momentum is a proxy for release pressure, not a consensus forecast. Firm or soft readings are matched to past releases above or below their preceding three-release average. The model uses the median return and share of positive returns from matching events. It requires at least three observations and 60% agreement for a directional label. Hourly futures are preferred, with daily Dow and gold prices as a fallback.</p>
+        <p>Historical associations are not causal. Revisions, expectations, policy signals and concurrent news can reverse the reaction. These labels are not probabilities or trading advice.</p>
+      </details>
+    </div>
+  </section>
+  <section id="calendar" class="lower">
+    <div class="sectionheading"><div><div class="eyebrow muted">MACRO EVENTS</div><h2>Economic calendar</h2></div><span class="subtle" id="calendarfresh">Connecting feed</span></div>
+    <div class="panel researchpanel">
+      <div class="calendarfilters">
+        <label>Region <select id="calendarregion"><option value="USD">United States</option><option value="all">All currencies</option><option value="EUR">Euro area</option><option value="GBP">United Kingdom</option><option value="JPY">Japan</option><option value="CNY">China</option></select></label>
+        <label>Impact <select id="calendarimpact"><option value="all">All impacts</option><option value="High">High</option><option value="Medium">Medium</option><option value="Low">Low</option></select></label>
+        <label>Period <select id="calendarperiod"><option value="upcoming">Upcoming this week</option><option value="week">Full week</option><option value="today">Today</option></select></label>
+        <button id="calendarrefresh">Refresh</button>
+      </div>
+      <div class="tablewrap"><table class="dowtable calendartable"><thead><tr><th>Local time</th><th>Currency</th><th>Event</th><th>Impact</th><th>Forecast</th><th>Previous</th><th>Actual</th></tr></thead><tbody id="calendarrows"></tbody></table></div>
+      <p class="researchnote">Source <a href="https://www.forexfactory.com/calendar" target="_blank" rel="noreferrer">Forex Factory calendar ↗</a>. Times use your selected time zone. Forecasts and actuals appear when supplied by the feed. Check official releases at <a href="https://www.bls.gov/schedule/" target="_blank" rel="noreferrer">BLS</a>, <a href="https://www.bea.gov/news/schedule" target="_blank" rel="noreferrer">BEA</a> and the <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noreferrer">Federal Reserve</a>.</p>
+    </div>
+  </section>
+  <section id="news" class="lower">
+    <div class="sectionheading"><div><div class="eyebrow muted">NEWS AND DIRECTION</div><h2>Market headlines</h2></div><span class="subtle" id="newsfresh">Connecting news feeds</span></div>
+    <div class="panel researchpanel">
+      <div class="newscontrols"><p>Policy, inflation, jobs, rates, energy, equities and global risk. Headlines are checked every five minutes.</p><button id="newsrefresh">Refresh news</button></div>
+      <div class="researchgrid newsbias">
+        <div class="researchitem"><strong>US30 news tilt</strong><b id="newsus">Waiting</b><small id="newsusdetail">Reviewing reported signals</small></div>
+        <div class="researchitem"><strong>Gold news tilt</strong><b id="newsgold">Waiting</b><small id="newsgolddetail">Reviewing reported signals</small></div>
+      </div>
+      <p class="researchnote">News tilts use a small set of explicit headline signals from the last 24 hours. Mixed or unclear reports remain neutral. Compare with the market bias above and check prices before acting.</p>
+    </div>
+    <div class="panel researchpanel">
+      <h3>Upcoming high-impact events</h3><p>Possible reactions depend on the result versus expectations.</p>
+      <div id="newsevents" class="newslist"><p>Waiting for calendar data.</p></div>
+    </div>
+    <div class="panel researchpanel">
+      <div class="newscontrols"><h3>Latest relevant headlines</h3>
+        <label>Topic <select id="newstopic"><option value="all">All topics</option><option>Central banks</option><option>Inflation</option><option>Jobs</option><option>Growth</option><option>Rates and dollar</option><option>Global risk</option><option>Energy</option><option>Gold demand</option><option>Equities</option><option>Market risk</option></select></label>
+      </div>
+      <div id="newsitems" class="newslist"><p>Loading headlines.</p></div>
+      <p class="researchnote">Sources include the Federal Reserve, BLS, EIA and Google News searches. Open each headline to read its source. Coverage is incomplete and headlines may arrive late.</p>
+    </div>
+  </section>
   <section id="session" class="lower sessionpanel"><div class="sectionheading"><div><div class="eyebrow muted">SESSION PLANNER</div><h2>US cash session</h2></div></div><div class="sessiongrid"><div><small>New York open</small><strong>09:30 ET</strong></div><div><small>Your local open</small><strong id="localopen">—</strong></div><div><small>New York close</small><strong>16:00 ET</strong></div></div><p>Cash hours follow the NYSE calendar. Local times shift with daylight saving changes. Check scheduled releases before trading.</p><div class="links"><a href="https://www.nyse.com/trade/hours-calendars" target="_blank" rel="noreferrer">NYSE holidays ↗</a><a href="https://www.bls.gov/schedule/" target="_blank" rel="noreferrer">US economic releases ↗</a><a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noreferrer">FOMC calendar ↗</a></div></section>
   <footer>US30 Terminal <span>·</span> Indicative analysis only. Market data may be delayed. No guaranteed direction.</footer>
 </main>

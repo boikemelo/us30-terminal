@@ -288,6 +288,7 @@ function render(){
   const gold = instrument === 'gold';
   const btc=instrument==='bitcoin';
   $('bitcoinresearch').hidden=!btc;
+  $('researchnav').dataset.target=btc?'bitcoinresearch':gold?'goldresearch':'dowresearch';
   const q=current.find(x=>x.symbol===(btc?'BTC-USD':gold?'GC=F':'^DJI')); if(!q||q.unavailable)return;
   $('overviewtitle').textContent=(btc?'Bitcoin':gold?'Gold':'US30')+' market overview';
   $('subtitle').textContent=btc?'Track Bitcoin spot, liquidity, leverage and macro drivers around the clock.':gold?'Track gold futures, the dollar, yields and the US session outlook.':'Track the Dow, its key market drivers, and the US open outlook.';
@@ -305,7 +306,23 @@ function render(){
   $('status').innerHTML='<i></i> '+(demo?'Demo data':'Delayed feed');
   $('feedlabel').textContent=demo?'Illustrative prices':btc?(q.source||'Yahoo Finance')+' · BTC/USD':gold?'Yahoo Finance · gold futures':'Yahoo Finance · cash index';
   $('updated').textContent=demo?'Sample session':'As of '+localTime(q.time);
-  $('drivergrid').innerHTML=specs.map(([s,name,short,role])=>{
+  const driverSpecs=btc?[
+    ['BTC-USD','Bitcoin spot','BTC','Price and momentum'],
+    ['DX-Y.NYB','US Dollar index','DXY','Dollar liquidity context'],
+    ['^TNX','US 10Y yield','10Y','Rate expectations'],
+    ['ES=F','S&P 500 futures','ES','Risk appetite'],
+    ['NQ=F','Nasdaq futures','NQ','Growth and risk appetite'],
+    ['^VIX','Volatility index','VIX','Market stress'],
+    ['GC=F','Gold futures','GC','Defensive asset context']
+  ]:gold?[
+    ['GC=F','Gold futures','GC','Gold momentum'],
+    ['DX-Y.NYB','US Dollar index','DXY','Dollar strength'],
+    ['^TNX','US 10Y yield','10Y','Nominal yield context'],
+    ['^VIX','Volatility index','VIX','Defensive demand'],
+    ['CL=F','Crude oil','CL','Inflation context'],
+    ['ES=F','S&P 500 futures','ES','Risk appetite']
+  ]:specs;
+  $('drivergrid').innerHTML=driverSpecs.map(([s,name,short,role])=>{
     const v=current.find(x=>x.symbol===s);
     if(!v||v.unavailable)return '<article class="driver"><div class="drivername">'+name+'</div><div class="drivervalue">—</div><div class="driverrole">Feed unavailable</div></article>';
     const c=pct(v);
@@ -428,6 +445,23 @@ document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>{
   document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x===b));
   $(b.dataset.target).scrollIntoView({behavior:'smooth'});
 }));
+let navFrame=0;
+function syncDashboardNav(){
+  navFrame=0;
+  const buttons=[...document.querySelectorAll('.nav')];
+  const offset=document.querySelector('.topbar').getBoundingClientRect().height+25;
+  let active=buttons[0];
+  for(const b of buttons){
+    const section=$(b.dataset.target);
+    if(section&&!section.hidden&&section.getBoundingClientRect().top<=offset)active=b;
+  }
+  if(window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-5)active=buttons.at(-1);
+  for(const b of buttons){
+    b.classList.toggle('active',b===active);
+    if(b===active)b.setAttribute('aria-current','location');else b.removeAttribute('aria-current');
+  }
+}
+window.addEventListener('scroll',()=>{if(!navFrame)navFrame=requestAnimationFrame(syncDashboardNav);},{passive:true});
 $('settings').onclick=()=>$('settingsdialog').showModal();
 const originalMethod = $('methoddialog').querySelector('form').innerHTML.replace(
   'Each input is capped and equally weighted after scaling.',
